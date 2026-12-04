@@ -5,8 +5,9 @@
 
 window.PAPER_DATA = {
   meta: {
-    title: "Simulation-Based Multimodal Closed-Loop Emotional Control in 2D Valence-Arousal Space Using Wearable EEG, Autonomic Signals, and Multi-Actuator Model Predictive Control",
-    author: "Matei Sorodoc — Master's Program in Cyber-Physical Systems, Technical University of Cluj-Napoca (UTCN), Romania",
+    title: "How causal preprocessing reshapes the information in wearable physiological signals: a multi-target, planted-signal audit on DEAP",
+    previousTitle: "Simulation-Based Multimodal Closed-Loop Emotional Control in 2D Valence-Arousal Space Using Wearable EEG, Autonomic Signals, and Multi-Actuator Model Predictive Control (archived 2026-12-03: archive/main_v1_closed_loop_2026-12-03.tex)",
+    author: "Matei-George Sorodoc and Roxana Rusu Both — Technical University of Cluj-Napoca (UTCN), Romania",
     journal: "Elsevier Biomedical Signal Processing and Control (BSPC) — cas-dc template",
     keywords: [
       "Affective Brain-Computer Interface",
@@ -22,11 +23,144 @@ window.PAPER_DATA = {
   // 1. Step-by-Step Section & Paragraph Walkthrough of main.tex
   sections: [
     {
+      id: "sec-v2-abstract",
+      badge: "Current manuscript · Abstract",
+      lines: "main.tex abstract",
+      title: "How causal preprocessing reshapes the information in wearable physiological signals",
+      paperQuote: "Preprocessing therefore changes what is decodable from these signals, but on DEAP the recoverable valence and arousal information is small under every variant tested.",
+      plainEnglish: [
+        "1. Question: before any model sees the data, real-time preprocessing (baseline subtraction, clipping) already decides what information is left. How much does it remove?",
+        "2. Setup: 9 locked preprocessing variants (V00 = the original pipeline, V01 = no baseline subtraction and no clipping), 4 targets (who the person is, which video, the valence/arousal rating, trial position), DEAP N = 32.",
+        "3. Results: V00 clips 57.43% of GSR samples and lowers the AF3 alpha–valence correlation from r = 0.202 to 0.036. But most of what V00 removes is person identity and slow drift, which baseline subtraction is meant to remove.",
+        "4. The pre-registered main test (V01 vs. V00 on rating error) was NOT confirmed on any montage (Holm p 0.0625–0.2618). This is reported as the main RQ3 result."
+      ],
+      reviewerWhy: "A reviewer checks that the abstract reports the failed pre-registered contrast, not only the one test that passed (full_32 Ridge vs. subject mean, Holm p = 0.0365).",
+      citations: ["koelstra2012deap", "sorodoc2026fourtier"],
+      conceptId: "causal-filters",
+      codeRef: "manuscript/main.tex (abstract), results/phase2c/phase2c_macros.tex"
+    },
+    {
+      id: "sec-v2-intro",
+      badge: "Current manuscript · §1",
+      lines: "main.tex §1",
+      title: "§1 Positioning: evaluation inflates scores, preprocessing can remove information",
+      paperQuote: "Removal is not automatically a failure: baseline normalization is meant to discard between-subject offsets and slow drift.",
+      plainEnglish: [
+        "1. Our earlier IEEE 2026 Four-Tier paper (cited as our own work) showed that leaky evaluation inflates DEAP accuracy. This paper looks at the opposite side: preprocessing that removes information.",
+        "2. Several targets are measured at once so we can tell nuisance information (identity, drift) apart from target information (ratings).",
+        "3. RQ1 = information retention, RQ2 = mechanism (analytic model + planted signals), RQ3 = does it change decoding of ratings? RQ4 (value of sensing for closed-loop control) is left to a separate study."
+      ],
+      reviewerWhy: "No text, tables or figures are reused from the Four-Tier paper; scripts/review_checks/overlap_check.py finds 0 shared runs of 12 or more words.",
+      citations: ["sorodoc2026fourtier", "wu2023affective", "zhang2026closed"],
+      conceptId: "deap-data",
+      codeRef: "manuscript/main.tex §1, manuscript/cover_letter.tex"
+    },
+    {
+      id: "sec-v2-related",
+      badge: "Current manuscript · §2",
+      lines: "main.tex §2 Related Work",
+      title: "§2 Related work: preprocessing sensitivity, baseline costs, EDA drift, evaluation leakage",
+      paperQuote: "These studies concern event-related averages in laboratory paradigms. They do not ask which decodable targets a causal, trial-level affective pipeline removes.",
+      plainEnglish: [
+        "1. Other labs already showed that EEG results change with the preprocessing pipeline (Robbins 2020, 17 EEG studies; Delorme 2023) and proposed 'multiverse' analyses that try every reasonable choice (Steegen 2016; Clayson 2021).",
+        "2. Baseline subtraction has known costs: it can lower signal-to-noise (Alday 2019) and skew single-trial spectra (Grandchamp & Delorme 2011). On DEAP it is a popular trick: Yang et al. 2018 report valence accuracy rising from 57.05% to 90.80% with it, but with 10-fold CV over 1 s segments and no stated trial-grouped folds.",
+        "3. GSR has a slow tonic level and fast phasic responses (Posada-Quintero & Chon 2020; Benedek & Kaernbach 2010), so a clamp fitted to a 3 s fixation fails when the level drifts. The median absolute deviation (Leys 2013) is a robust alternative.",
+        "4. Leakage is a separate, well-known problem (Kapoor & Narayanan 2023; Brookshire 2024; Li 2020). Identity is very decodable on DEAP (Wilaiprasitporn 2020), so we track identity and trial position as nuisance targets."
+      ],
+      reviewerWhy: "Every sentence is backed by the cited paper's abstract or a checked page (docs/CLAIMS_EVIDENCE_MATRIX.md §13c). The Yang leakage point is worded as 'not reported', not as an accusation.",
+      citations: ["robbins2020how", "delorme2023eeg", "steegen2016increasing", "clayson2021data", "alday2019how", "grandchamp2011single", "yang2018emotion", "yang2018continuous", "sorodoc2026fourtier", "posadaquintero2020innovations", "benedek2010continuous", "leys2013detecting", "kapoor2023leakage", "brookshire2024data", "li2020perils", "wilaiprasitporn2020affective"],
+      conceptId: "deap-data",
+      codeRef: "manuscript/main.tex §2"
+    },
+    {
+      id: "sec-v2-methods",
+      badge: "Current manuscript · §3",
+      lines: "main.tex §3.1–§3.5",
+      title: "§3 Variants V00–V08, four targets, analytic model, ladder statistics",
+      paperQuote: "For T-SAM the permutation p-value tests the within-subject Spearman correlation, not the RMSE improvement.",
+      plainEnglish: [
+        "1. Variants change three knobs: EEG baseline (2 s, 3 s mean, none), clamping (baseline ±5σ, none, running MAD over 30 s), EEG window (2 s or 4 s). V00 reproduces the Phase 1 features byte-for-byte.",
+        "2. The primary contrast V00 vs. V01 uses all 32 participants; the exploratory variants use 24 participants, and 8 (seed 2027) are kept for one confirmation run.",
+        "3. Analytic model: f = s + e, baseline b = ρs + u. Subtracting b adds baseline noise u and removes the part ρs of the signal that persists into the fixation.",
+        "4. Planted signals: synthetic 8–12 Hz activity injected into AF3 with known ρ, to see whether the method recovers a signal that is known to be there."
+      ],
+      reviewerWhy: "Pre-registration (hash lock in docs/PHASE_2C_LOCK.md) and the held-out confirmation subjects guard against picking the best variant after seeing the results.",
+      citations: ["hoerl1970ridge", "wilcoxon1945individual"],
+      conceptId: "eeg-features",
+      codeRef: "src/features/variants.py, src/analysis/info_audit.py, configs/phase2c.yaml"
+    },
+    {
+      id: "sec-v2-rq1",
+      badge: "Current manuscript · §4.1",
+      lines: "main.tex §4.1, Fig. 1–2",
+      title: "§4.1 RQ1: what each variant keeps",
+      paperQuote: "These differences show that V00 works as intended on nuisance variance, not that it hides target information.",
+      plainEnglish: [
+        "1. Person identity: balanced accuracy 0.995–0.999 under V01 vs. 0.552–0.723 under V00. Trial position: Spearman 0.533–0.701 vs. 0.084–0.129.",
+        "2. Ratings (T-SAM): V01 improves RMSE over the subject mean by 0.0079–0.0208; V00 makes it worse (−0.0144 to −0.0030).",
+        "3. Video identity stays near chance (0.029–0.034, chance 0.025).",
+        "4. Clipping: V00 clips 57.43% of GSR and 25.97% of BVP samples; a running-MAD guard (V05) clips 1.86% and 1.09%."
+      ],
+      reviewerWhy: "Gains on identity and drift are expected when baseline subtraction is removed; the paper does not count them as recovered emotion information.",
+      citations: ["koelstra2012deap"],
+      conceptId: "gsr-features",
+      codeRef: "results/phase2c/audit/primary_v00_v01.json, data/processed/phase2c/V*/manifest.json"
+    },
+    {
+      id: "sec-v2-rq2",
+      badge: "Current manuscript · §4.2",
+      lines: "main.tex §4.2, Fig. 3",
+      title: "§4.2 RQ2: analytic prediction and planted signals",
+      paperQuote: "P4 does not: at ρ = 1 the subtracted variants still recover r = 0.111–0.166, where the additive model predicts zero.",
+      plainEnglish: [
+        "1. Noise alone (σu² = 0.2817, σe² = 0.0956) predicts AF3 r falling from 0.202 to 0.103; the observed value is 0.036, so the measured noise does not explain the whole drop.",
+        "2. Planted signals: without subtraction recovery is 0.988 for every ρ; with 2 s subtraction it falls from 0.928 (ρ = 0) to 0.710 (ρ = 0.5) and 0.126 (ρ = 1).",
+        "3. Three ordinal predictions of the model hold (P1–P3); the prediction of zero recovery at ρ = 1 (P4) fails. This check is post hoc (deviation D2)."
+      ],
+      reviewerWhy: "Planted signals with known truth test the method directly; reporting the failed P4 prediction keeps the mechanism claim honest.",
+      citations: [],
+      conceptId: "anti-inverse-crime",
+      codeRef: "results/phase2c/planted.json, results/phase2c/prediction_check.json, docs/PHASE_2C_DEVIATIONS.md (D2)"
+    },
+    {
+      id: "sec-v2-rq3",
+      badge: "Current manuscript · §4.3",
+      lines: "main.tex §4.3, Table 2, Fig. 4",
+      title: "§4.3 RQ3: the pre-registered contrast was not confirmed",
+      paperQuote: "The pre-registered primary contrast was not confirmed.",
+      plainEnglish: [
+        "1. V01 vs. V00 (Ridge): not significant on any montage after Holm (p = 0.1119, 0.0625, 0.2618).",
+        "2. V01 Ridge vs. subject mean: significant only on full_32 (HL = −0.0197, Holm p = 0.0365); not on wearable_6 or wearable_4.",
+        "3. Under chronological holdout (Protocol A) 0 of 6 tests are significant.",
+        "4. Confirmation on 8 held-out subjects: the best exploratory variant V07 differs from V01 by −0.0015 to +0.0006, and every CI includes 0. The Kalman observer (rung 4) never beats pooled shrinkage (rung 3)."
+      ],
+      reviewerWhy: "Table 2 shows the Protocol A Holm p next to each primary test, so a reader sees at once that the only significant gain does not survive chronological holdout.",
+      citations: ["wilcoxon1945individual", "aickin1996adjusting"],
+      conceptId: "kalman-p2",
+      codeRef: "results/phase2c/stats.json, results/phase2c/tables.tex"
+    },
+    {
+      id: "sec-v2-discussion",
+      badge: "Current manuscript · §5",
+      lines: "main.tex §5",
+      title: "§5 What the audit supports, what it does not, limitations",
+      paperQuote: "The audit does not show that removing baseline subtraction and clamping recovers usable valence or arousal information.",
+      plainEnglish: [
+        "1. Supported: fixation-based clamping is a poor default for drifting GSR; 2 s baseline subtraction removes a known EEG–valence association; persistence of the state into the fixation makes subtraction remove signal.",
+        "2. Not supported: that V01 gives a usable emotion estimate. Under random CV, slow drift can help interpolation; under chronological holdout the gain disappears.",
+        "3. Limitations: one dataset, one rating per trial, σu² is a lower bound, the planted check is ordinal and post hoc, and Fig. 1 uses the 24 exploration subjects."
+      ],
+      reviewerWhy: "Separating supported from unsupported claims is what a BSPC reviewer looks for after a null primary result.",
+      citations: [],
+      conceptId: "causal-filters",
+      codeRef: "manuscript/main.tex §4, docs/PHASE_2C_AUDIT_REPORT.md"
+    },
+    {
       id: "sec-abstract",
-      badge: "Abstract & Keywords",
+      badge: "Archived v1 · Abstract & Keywords",
       lines: "main.tex L24–45",
-      title: "Title, Abstract & Core Quantitative Claims",
-      paperQuote: "In this paper, we present a simulation-based framework for multimodal closed-loop emotion regulation in the continuous two-dimensional Valence-Arousal space. We implement a causal physiological signal processing pipeline that combines EEG with EDA and BVP photoplethysmography. Using recordings from N = 32 participants in the DEAP dataset (1,280 trials, 153,600 valid control steps at Δt = 0.5 s), we compare the full 32-channel BioSemi 10–20 layout against two sparse wearable subsets (6-electrode and 4-electrode montages). All filters use causal transposed second-order sections with steady-state initialization and past-only sliding spectral windows, giving zero lookahead leakage (max|Δy_k| = 0.0) compared to 27.60 units of leakage with acausal zero-phase filtering. Per-step execution time stays below 1.55 ms (mean <= 0.91 ms across all montages), leaving over 99.6% timing slack within the 500 ms control interval.",
+      title: "[Archived v1 manuscript] Title, Abstract & Core Quantitative Claims",
+      paperQuote: "We present a simulation-based framework for multimodal closed-loop emotion regulation in the continuous two-dimensional Valence-Arousal space. We implement a causal physiological signal processing pipeline that combines EEG with EDA and BVP photoplethysmography. Using recordings from N = 32 participants in the DEAP dataset (1,280 trials, 153,600 valid control steps at Δt = 0.5 s), we compare the full 32-channel BioSemi 10–20 layout against two sparse wearable subsets (6-electrode and 4-electrode montages). Causal second-order-section filters and past-only spectral windows give zero lookahead leakage (max|Δy_k| = 0.0), versus 27.60 units with acausal zero-phase filtering. Per-step execution time stays below 1.55 ms (mean <= 0.91 ms across all montages), leaving over 99.6% timing slack within the 500 ms control interval. Subject-specific lag-augmented state-space models identified from these features were stable and observable for all participants, but their out-of-sample Kalman estimates did not outperform a static Ridge decoder and quadrant balanced accuracy stayed near chance; in a synthetic plant–model mismatch benchmark, the observer remained bounded and recovered within 1.5 s after EEG blackouts of up to 15 s.",
       plainEnglish: [
         "1. The Problem: Most emotional BCIs only measure or control 1D stress/arousal using music alone. Slowing music to calm someone down triggers the 'tempo–valence crossover' (the music sounds sad, lowering valence).",
         "2. Our Solution: We regulate emotion in 2D (Valence + Arousal) using wearable EEG + finger EDA (GSR) + thumb BVP, and coordinate 3 actuators (Music + Ambient Lighting + Heartbeat Haptics).",
@@ -39,9 +173,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-intro-context",
-      badge: "§1 Intro · Para 1–2",
+      badge: "Archived v1 · §1 Intro · Para 1–2",
       lines: "main.tex L49–54",
-      title: "From Passive Emotion Recognition to Early Closed-Loop Prototypes",
+      title: "[Archived v1 manuscript] From Passive Emotion Recognition to Early Closed-Loop Prototypes",
       paperQuote: "Emotions affect daily decision-making, attention, and mental well-being, and poor emotion regulation under workplace stress is closely linked to anxiety, depression, and burnout [palfi2024adaptive]... Most of these systems use Russell's two-dimensional (2D) Circumplex Model of Affect [russell1980circumplex]... Moreover, recent reviews note that most studies still stop at open-loop recognition [zhang2026closed]. Several early prototypes have shown that closed-loop emotion or affect regulation is feasible, especially using adaptive music: Ramirez et al. [ramirez2015musical] (N=10 elderly, n=6 pre/post BDI), Daly et al. [daly2016affective] (N=8 online across Make Happy, Calm, De-stress, Excite), Ehrlich et al. [ehrlich2019closed] (n=5 online, right-frontal gamma over FC6), Zhang et al. [zhang2026mindmelody] (MindMelody preprint), Khazaei et al. [khazaei2024bayesian] (Bayesian EM arousal decoder), and Fekri Azgomi & Faghih [azgomi2022enhancement] (in silico Fuzzy-LQR and MPC on EDA).",
       plainEnglish: [
         "1. Why Emotion Regulation Matters: Poor emotion regulation in high-stress jobs drives burnout, anxiety, and depression (Pálfi et al., 2024, N = 159 emergency department staff).",
@@ -55,9 +189,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-gap1",
-      badge: "§1 Intro · Gap 1",
+      badge: "Archived v1 · §1 Intro · Gap 1",
       lines: "main.tex L57",
-      title: "Gap 1: 1D Control vs. 2D Multimodal Dynamics & Sequential Carry-Over (APS)",
+      title: "[Archived v1 manuscript] Gap 1: 1D Control vs. 2D Multimodal Dynamics & Sequential Carry-Over (APS)",
       paperQuote: "1. 1D control versus 2D multimodal dynamics: Existing mathematical control frameworks (such as LQR and MPC in [azgomi2022enhancement]) only regulate a 1D state (stress/arousal) estimated from a single peripheral modality (EDA). Likewise, the online closed-loop BCI implementation in [ehrlich2019closed] mapped a scalar classifier output s ∈ (0,1) identically to both musical axes (valence = arousal = s), constraining feedback along a single 1D diagonal... Prior studies show complementary roles across central and autonomic markers: frontal alpha asymmetry responds to valence shifts [ramirez2015musical, koelstra2012deap], midline frontal theta (Fz) and parietal upper alpha (P4) index mental effort and cognitive demand [ewing2016evaluation], EEG phase synchronization combined with ECG-derived HRV captures 2D affective quadrants [marin2018affective], and EDA impulse deconvolution supports continuous sympathetic arousal tracking [khazaei2024bayesian]... However, film-induction studies show that affective arousal and physiological responses can transfer across consecutive stimuli (emotional carry-over) [gross1995emotion, fernandez2019effective], as quantified in sequential EEG datasets by the Affective Priming Score (APS) [gutierrez2025affective].",
       plainEnglish: [
         "1. The 1D Trap: Azgomi & Faghih (2022) only controlled 1D stress from EDA. Ehrlich et al. (2019) had a 2D music generator, but in their live BCI (Eq. 6, p. 8) they set valence = arousal = s, locking the user onto a 1D diagonal line!",
@@ -71,9 +205,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-gap2",
-      badge: "§1 Intro · Gap 2",
+      badge: "Archived v1 · §1 Intro · Gap 2",
       lines: "main.tex L59",
-      title: "Gap 2: Single-Actuator Music Crossover vs. Ambient Light & Wrist Haptics",
+      title: "[Archived v1 manuscript] Gap 2: Single-Actuator Music Crossover vs. Ambient Light & Wrist Haptics",
       paperQuote: "2. Coupling limitations of single-actuator music feedback: ...Recent validation studies of parametric music generators (AffectMachine-Classical [agres2023affectmachine] and AffectMachine-Pop [agres2025affectmachine]) revealed an important side effect: while music parameters control perceived arousal strongly (R² = 0.86–0.96) alongside high valence fit (R² = 0.90–0.93), perceived valence suffers from an unintended tempo-valence crossover. Specifically, when target valence is high but arousal is driven low (a calm, positive state), listeners perceive the slower music as less pleasant than intended... Overcoming this actuator coupling motivates combining music with complementary non-acoustic modalities: (i) ambient colored lighting, where Li et al. [li2025designing] (N = 33) showed that illuminance strongly modulates both perceived valence and arousal (with bright green light at 180 lx yielding the highest self-reported valence and dim purple light at 20 lx elevating EEG frontal midline theta and frontal alpha asymmetry markers); and (ii) wrist-worn heartbeat haptics, where Azevedo et al. [azevedo2017calming] (N = 52) showed that tactile pulses delivered 20% slower than resting heart rate (clamped to 40–65 bpm) significantly reduced skin conductance arousal and state anxiety.",
       plainEnglish: [
         "1. The Tempo–Valence Crossover: When you want someone to feel Calm (Quadrant 4: High Valence +, Low Arousal -), slowing the music tempo lowers arousal (R² = 0.86–0.96) but accidentally makes the music sound sad, pulling Valence down (Agres et al. 2023/2025; Ehrlich et al. 2019).",
@@ -87,9 +221,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-gap3",
-      badge: "§1 Intro · Gap 3",
+      badge: "Archived v1 · §1 Intro · Gap 3",
       lines: "main.tex L61",
-      title: "Gap 3: In Silico Simulation Benchmarks, 38% Non-Responders & Ethics",
+      title: "[Archived v1 manuscript] Gap 3: In Silico Simulation Benchmarks, 38% Non-Responders & Ethics",
       paperQuote: "3. Lack of simulation benchmarks before human testing: In biomedical control fields like automated anesthesia or insulin delivery, controllers are tested in computer simulations (in silico) on virtual patient models before human deployment [azgomi2022enhancement]. In affective computing, by contrast, many closed-loop prototypes are piloted directly on small volunteer cohorts (N = 5–10)... General neurofeedback reviews report non-responder rates ranging from 16% to 57% (mean 38%) [sayal2025music], while cross-session EEG non-stationarity and signal drift degrade decoder and controller stability across sessions [zhang2026closed, wu2023affective]. A simulation benchmark built from real physiological datasets lets us compare model-based controllers (MPC and Fuzzy-Supervised MPC [azgomi2022enhancement]) against model-free Reinforcement Learning (RL) [pohlmeyer2014using] under realistic noise, temporary sensor dropouts, and ethical user-safety, agency, and mental-privacy constraints [steinert2020wired].",
       plainEnglish: [
         "1. Why Simulate First (In Silico)? You would never test an artificial pancreas on humans without simulating virtual patients first. Yet affective BCIs jump straight to tiny N = 5–10 volunteer tests.",
@@ -103,9 +237,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-rqs",
-      badge: "§1 Intro · RQ1–RQ3",
+      badge: "Archived v1 · §1 Intro · RQ1–RQ3",
       lines: "main.tex L63–83",
-      title: "Central Research Question, RQ1–RQ3 & The 3 Contributions",
+      title: "[Archived v1 manuscript] Central Research Question, RQ1–RQ3 & The 3 Contributions",
       paperQuote: "Central Question: How can multimodal physiological signals from sparse wearable sensors be reliably fused to track emotional dynamics in real time, and how effectively can a coordinated multi-actuator controller steer a user state across the 2D Valence-Arousal space? • RQ1 (Multimodal Observability): Can combining sparse frontal and parietal EEG with peripheral EDA and HRV in a Kalman filter accurately track 2D emotional trajectories while attenuating slow autonomic lag and sequential carry-over? • RQ2 (Multi-Actuator Synergy): Does coordinating parametric music with ambient colored lighting and slow wrist heartbeat vibrations mitigate the musical tempo-valence crossover, enabling independent steering of both valence and arousal? • RQ3 (Robustness): How do optimal model-based controllers (MPC and Fuzzy-Supervised MPC) compare with data-driven Reinforcement Learning in tracking speed, control effort, and resilience against temporary EEG sensor dropouts?",
       plainEnglish: [
         "1. Notice the 1-to-1 Symmetry: Gap 1 → RQ1 → Contribution 1 (2D Multimodal Kalman Filter + APS Carry-Over). Gap 2 → RQ2 → Contribution 2 (3-Actuator Music + Light + Haptics Decoupling). Gap 3 → RQ3 → Contribution 3 (LQR / MPC / Fuzzy-MPC / RL Benchmark under EEG Dropouts).",
@@ -118,9 +252,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-methods-21",
-      badge: "§2.1 Methods",
+      badge: "Archived v1 · §2.1 Methods",
       lines: "main.tex L85–91",
-      title: "§2.1 Dataset (439 Q1 SAM Fix) & Wearable Montage Ablation Design",
+      title: "[Archived v1 manuscript] §2.1 Dataset (439 Q1 SAM Fix) & Wearable Montage Ablation Design",
       paperQuote: "We used the DEAP multimodal database (N = 32 participants, 40 one-minute music-video trials per participant, totaling 1,280 trials at f_s = 128 Hz) [koelstra2012deap]. Each preprocessed recording has tensor shape (40, 40, 8064) spanning 63.0 s: 3.0 s of pre-stimulus neutral fixation (384 samples, indices 0:384) followed by 60.0 s of affective stimulation (7,680 samples, indices 384:8064). In the preprocessed Python .dat distribution, all 439 Quadrant-1 trials (Valence > 5.0, Arousal > 5.0) store inverted labels (9.0 - Valence, 9.0 - Arousal), mapping 40 trials with 9.00 ratings to 0.00... We restored the authoritative SAM ratings directly from participant_ratings.xls... recovering all 1,280 valid trials (153,600 valid control steps at Δt = 0.5 s) across [1.00, 9.00] for valence (mean 5.25, SD 2.13) and arousal (mean 5.16, SD 2.02)... We used explicit channel indices rather than generic toolbox templates, which differ from DEAP's Geneva channel sequence at 30 of 32 positions: (i) full_32 (D = 146), (ii) wearable_6 [18, 2, 19, 28, 7, 25] -> Fz, F3, F4, P4, T7, T8 (D = 38), and (iii) wearable_4 [1, 17, 7, 25] -> AF3, AF4, T7, T8 (D = 29).",
       plainEnglish: [
         "1. The DEAP Tensor: 32 people × 40 videos = 1,280 trials. Each trial has 40 channels (32 EEG + 8 peripheral) and 8,064 samples at 128 Hz (3 s baseline = 384 samples; 60 s video = 7,680 samples = 120 steps of 0.5 s).",
@@ -134,9 +268,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-methods-22",
-      badge: "§2.2 Methods & Eq. (1)",
+      badge: "Archived v1 · §2.2 Methods & Eq. (1)",
       lines: "main.tex L93–105",
-      title: "§2.2 Causal Preprocessing, Equation (1), Parallel GSR & Lomb–Scargle BVP",
+      title: "[Archived v1 manuscript] §2.2 Causal Preprocessing, Equation (1), Parallel GSR & Lomb–Scargle BVP",
       paperQuote: "To avoid future-to-past data leakage (an acausal filtering 'inverse crime'), we did not use bidirectional zero-phase filters (filtfilt), whole-trial ICA, or trial-wide z-scoring. Instead, every physiological stream passed forward sample-by-sample through Direct Form II Transposed Second-Order Sections (SOS) IIR Butterworth filters initialized at steady state (z_0 = sosfilt_zi · x[0]) and propagated across consecutive Δt = 0.5 s (64-sample) control steps... For EEG, a causal 4th-order Butterworth bandpass SOS filter (4.0–45.0 Hz, mean passband group delay 3.13 samples [24.42 ms]) conditioned selected channels before computing past-only W_EEG = 2.0 s (N_W = 256 samples) Hamming-windowed rFFT periodograms... Equation (1): ΔP̃_{k,c,b} = ln(P_{k,c,b} + ε) - ln(P_{base,c,b} + ε) with ε = 10^-12 μV²... For autonomic monitoring, we avoided subtractive phasic GSR decomposition because a 2nd-order 0.05 Hz lowpass filter has a mean group delay of 621.59 samples (4.86 s)... Instead, tonic SCL and phasic SCR (0.05–1.5 Hz, 42.49 samples [331.98 ms]) were extracted in parallel... Thumb BVP was conditioned with a 2nd-order 0.5–5.0 Hz bandpass (14.31 samples [111.78 ms]), 300 ms (39-sample) refractory gate (<= 200 bpm), 30.0 s Lomb–Scargle LF/HF when M >= 10 beats and t >= 30.0 s, and ω_BVP = 0.1 fallback on M < 2 beats (4,070 / 153,600 windows [2.65%]).",
       plainEnglish: [
         "1. Strict Causality: Every filter runs forward-only using `sosfilt` + steady-state `zi`, with causal sample-and-hold NaN imputation and ±5σ_base impulse clamping calibrated strictly on the 3 s fixation epoch (`0:384`).",
@@ -151,9 +285,9 @@ window.PAPER_DATA = {
     },
     {
       id: "sec-methods-23",
-      badge: "§2.3 Verification",
+      badge: "Archived v1 · §2.3 Verification",
       lines: "main.tex L107–109",
-      title: "§2.3 Deterministic Verification, Zero-Lookahead Proof & Latency Budget",
+      title: "[Archived v1 manuscript] §2.3 Deterministic Verification, Zero-Lookahead Proof & Latency Budget",
       paperQuote: "Causal verification confirmed zero lookahead: injecting a 10^5 μV, 20 Hz burst at sample 1024 produced max|Δy_k| = 0.0 across all causal streaming steps ending at or before 1024, compared with 27.60 log-power leakage units when the same pipeline used acausal sosfiltfilt. Under single-threaded BLAS execution, mean per-step processing time measured 0.903 ms (max = 1.547 ms) for full_32, 0.842 ms (max = 1.462 ms) for wearable_6, and 0.822 ms (max = 1.165 ms) for wearable_4, leaving over 99.6% slack within the 500 ms control interval. All 18 deterministic unit tests passed without error... The staged HDF5 and NPZ feature archives for all three montages (153,600 windows each) contained zero non-finite entries.",
       plainEnglish: [
         "1. The Sample-1024 Burst Test: We proved zero future leakage mathematically and empirically: a massive 10^5 μV spike at t = 8.0 s (sample 1024) changes features at t <= 8.0 s by 0.000000 (whereas acausal filtfilt leaks 27.60 units backward!).",
@@ -166,13 +300,66 @@ window.PAPER_DATA = {
       codeRef: "scripts/audit_phase1_metrics.py, tests/test_causality_leak.py, results/phase1_audit_metrics.json"
     },
     {
+      id: "sec-methods-24",
+      badge: "Archived v1 · §2.4 Virtual Subjects",
+      lines: "main.tex §2.4 (subsec:virtual_subjects)",
+      title: "[Archived v1 manuscript] §2.4 Viewing-Order Reconstruction, Pre-Conditioning & the 4D Lag-Augmented Model (Eq. 2)",
+      paperQuote: "Each participant was turned into a Virtual Subject: a subject-specific linear Gaussian state-space model identified from that participant's causal features. ... To reconcile fast cortical and phasic signals with the slow tonic skin-conductance channel, whose causal lowpass filter has a measured mean group delay of τ_SCL = 4.856 s, we augmented the 2D affective state with a first-order autonomic lag state.",
+      plainEnglish: [
+        "1. Real viewing order first: DEAP files are sorted by video, not by when people watched them. We rebuilt each person's true Trial 1–40 sequence, because carry-over only makes sense in viewing order.",
+        "2. Clean the inputs on training trials only: drop EEG features that are exact sums of others (D_eff = 139 / 35 / 27), squash five heavy-tailed skin/heart features with signed_log1p, robust-scale, clip to ±5, and flag 5,712 of 153,600 unreliable BVP windows (3.72%).",
+        "3. Two speeds in one model: a fast state (Valence, Arousal) seen by EEG/SCR/heart rate, and a lagged copy (α = 0.9022 per 0.5 s step) seen by the slow skin-conductance level and 30 s HRV features.",
+        "4. Learning from one rating per minute: Ridge initialises the sensor map; RTS-smoother EM refines it, using the post-trial rating only as a soft anchor at t = 60 s and never touching test trials."
+      ],
+      reviewerWhy: "States exactly what supervision exists (one rating per 60 s trial), what was deliberately excluded (test labels, actuator matrix B), and which constants are assumptions — the honesty reviewers look for in system identification.",
+      citations: ["gutierrez2025affective"],
+      conceptId: "kalman-p2",
+      codeRef: "src/models/chronology.py, preconditioner.py, state_space.py, configs/phase2_observer.yaml"
+    },
+    {
+      id: "sec-methods-25",
+      badge: "Archived v1 · §2.5 Observer & Protocol",
+      lines: "main.tex §2.5 (subsec:observer)",
+      title: "[Archived v1 manuscript] §2.5 Causal APS-Kalman Observer (Eqs. 3–4), Baselines, Protocols & Stress Benchmark",
+      paperQuote: "Online, the state was estimated by a Joseph-form Kalman filter that runs strictly forward in time ... because the current trial's class is unknown during real-time operation, we used an online variant [of the APS] that never accesses it.",
+      plainEnglish: [
+        "1. Trust dial per sensor: R_k inflates 100× for bad BVP windows, 10^6× for disconnected EEG channels, and by (1 + λ·APS) when the signal looks like the previous trial's emotion.",
+        "2. No peeking: the online APS uses only centroids of finished earlier trials; for later test trials the 'previous quadrant' is the observer's own estimate, not the true rating.",
+        "3. Fair race: Ridge (no dynamics), 2D Kalman, 4D Kalman and 4D APS-Kalman all get identical inputs, on Protocol A (chronological 32/8) and Protocol B (5-fold stratified, carry-over off).",
+        "4. Chance is not 0.25: balanced accuracy over the quadrants present means a constant guess scores 1/K — on average 0.320 on Protocol A.",
+        "5. Anti-inverse-crime test: synthetic plants with ±15/20% A, C mismatch, ±25% lag mismatch, tanh saturation, step disturbances and 5/10/15 s EEG blackouts, 5 fixed seeds, no runs discarded."
+      ],
+      reviewerWhy: "Pre-specified comparisons with Holm correction and effect sizes, a true chance level, and a mismatch benchmark that is explicitly labelled synthetic pre-empt the most common reviewer objections.",
+      citations: ["gutierrez2025affective"],
+      conceptId: "kalman-p2",
+      codeRef: "src/models/kalman_observer.py, aps_filter.py, ablation_runner.py, mismatch_benchmark.py"
+    },
+    {
+      id: "sec-results-31",
+      badge: "Archived v1 · §3.1 Results",
+      lines: "main.tex §3.1 (Table 1, Fig. 1)",
+      title: "[Archived v1 manuscript] §3.1 Results: Stable Models, Small Kalman Gains, No Gain over Ridge, Bounded Stress Recovery",
+      paperQuote: "The state-space observers did not outperform the static Ridge decoder. ... The carry-over modeling therefore produced a reproducible but very small improvement within the Kalman family, without an advantage over static decoding.",
+      plainEnglish: [
+        "1. All 96 Virtual Subjects are stable (spectral radius ≈ 0.91) and fully observable — but the radii sit right next to the 0.9 prior, and EM converged for only 4 / 5 / 12 of 32 subjects, so the dynamics are mostly prior-driven.",
+        "2. APS-Kalman beats 2D and 4D Kalman in all montages (Protocol A, p_Holm ≤ 0.009) — but the effects are negligible to small (|δ| ≤ 0.186).",
+        "3. APS-Kalman ties Ridge on Protocol A (p_Holm ≥ 0.512); on Protocol B the 4D Kalman is significantly worse than Ridge. No Priming Error difference is significant.",
+        "4. Wearable montages are not worse than 32 channels (slightly better on Protocol B), and quadrant accuracy stays near chance for every estimator.",
+        "5. Synthetic stress: error stays bounded under all 15 mismatch cells; after 5–15 s EEG blackouts every run re-converges within 3 steps (1.5 s). Synthetic errors are ~10× smaller than real-data errors because the data come from the identified models."
+      ],
+      reviewerWhy: "Negative and null results reported with exact tests and effect sizes are what make the later controller benchmark credible — the paper does not oversell the observer.",
+      citations: [],
+      conceptId: "kalman-p2",
+      codeRef: "results/phase2/phase2_ablation_metrics.json, phase2_mismatch_stress.json, phase2_table1.tex, phase2_manuscript_macros.tex"
+    },
+    {
       id: "sec-upcoming",
-      badge: "§2.4–§5 Blueprint",
-      lines: "main.tex L83 (Phases 2–5)",
-      title: "Upcoming Manuscript Sections (§2.4–§2.6, §3 Results, §4 Discussion, §5 Conclusion)",
+      badge: "Archived v1 · §2.6–§5 Blueprint",
+      lines: "main.tex L83 (Phases 3–5)",
+      title: "[Archived v1 manuscript] Upcoming Manuscript Sections (Actuator Model, Controllers, §4 Discussion, §5 Conclusion)",
       paperQuote: "The remainder of the paper is structured as follows. Section 2 describes the dataset, wearable montage selection, and causal multimodal feature extraction pipeline, while the following sections cover 2D state-space identification (§2.4), multi-actuator modeling (§2.5), and observer-controller design (§2.6). Section 3 presents the in silico simulation results for state tracking, actuator coordination, and sensor-dropout robustness. Section 4 discusses the findings, wearable hardware considerations, and ethical safeguards, and Section 5 concludes the paper.",
       plainEnglish: [
-        "1. §2.4 (Phase 2 — Next): Identify 2D state-space Virtual Subjects (A, B, C, Q, R) for N = 32 DEAP subjects with train-split GSR log1p scaling, collinearity pruning, 4.86 s delay augmentation, and APS carry-over weighting.",
+        "1. §2.4–§2.5 & §3.1 (Phase 2 — Done): see the three sections above; the Virtual Subjects are autonomous (B = None) until Phase 3 adds the actuator matrix.",
         "2. §2.5 (Phase 3): Formulate the 3-actuator input matrix B_act combining Music (Agres 2023/2025), Ambient Light (Li 2025), and Wrist Haptics (Azevedo 2017) with saturation & slew-rate bounds.",
         "3. §2.6 & §3 (Phase 4): Benchmark Open-Loop, LQR, Constrained MPC, Fuzzy-MPC, and RL across the 4 Daly et al. (2016) trajectories under plant mismatch (ΔA, ΔB) and EEG dropouts.",
         "4. §4 & §5 (Phase 5): Cohort statistics (mean ± SD, median [IQR], non-responder fraction vs. 38%), publication figures, and ethical safeguards (Steinert & Friedrich 2020)."
@@ -229,9 +416,9 @@ window.PAPER_DATA = {
       keyCitations: ["marin2018affective"]
     },
     "kalman-p2": {
-      secId: "sec-gap1",
-      secLabel: "§1 Gap 1, RQ1 & Planned §2.4 State-Space Kalman Observer (L57, L69, L78)",
-      roleInPaper: "Motivates fusing fast EEG with slow peripheral EDA/HRV in a 2D state-space Kalman filter with Affective Priming Score (APS)-inspired carry-over weighting and delay augmentation.",
+      secId: "sec-methods-24",
+      secLabel: "§2.4–§2.5 Virtual Subjects & APS-Kalman Observer, §3.1 Results",
+      roleInPaper: "Fuses fast EEG with slow EDA/HRV in a 4D lag-augmented state-space Kalman observer with causal APS carry-over weighting; §3.1 reports that it gains slightly over other Kalman variants but not over a static Ridge decoder.",
       keyCitations: ["khazaei2024bayesian", "fernandez2019effective", "gutierrez2025affective"]
     },
     "three-actuators": {
@@ -301,29 +488,29 @@ window.PAPER_DATA = {
     },
     {
       id: "eq2-kalman",
-      title: "Phase 2 Equation (§2.4 Blueprint) — 2D State-Space Virtual Subject & Kalman Observer",
-      latexDisplay: "x_{k+1} = A x_k + B_act u_k + w_k ,    y_k = C x_k + v_k (v_k ~ N(0, R_k))",
+      title: "Equation (2) in main.tex (§2.4) — 4D Lag-Augmented Virtual Subject (B_act added in Phase 3)",
+      latexDisplay: "z_{k+1} = A_aug,i z_k + w_k ,  y_k = C_aug,i z_k + v_k (v_k ~ N(0, R_i,k)),  z_k = [x_k ; x_ans,k] ∈ ℝ⁴  (Phase 3: + B_act u_k)",
       tokens: [
         {
           sym: "x_k ∈ ℝ²",
           name: "2D Latent Emotional State Vector",
           units: "[Valence_k, Arousal_k]ᵀ",
           meaning: "The hidden continuous emotional state at step k (Δt = 0.5 s) that the Kalman filter estimates and the controller steers.",
-          code: "Planned: src/models/state_space.py (2D state vector)"
+          code: "src/models/state_space.py — fast block of the 4D state z_k = [x_k; x_ans,k]"
         },
         {
           sym: "A ∈ ℝ²ˣ²",
           name: "Intrinsic Emotional Dynamics Matrix",
           units: "Dimensionless discrete transition matrix (ρ(A) < 1)",
           meaning: "Captures how fast a participant's Valence and Arousal naturally decay toward baseline and cross-couple from step k to k+1.",
-          code: "Planned: src/models/system_id.py (identified per Virtual Subject i = 1..32)"
+          code: "src/models/state_space.py — LagAugmentedStateSpaceIdentifier (Ridge + RTS-EM, per Virtual Subject i = 1..32)"
         },
         {
           sym: "B_act u_k",
           name: "Three-Actuator Control Input Effect",
           units: "B_act ∈ ℝ²ˣ⁵ [LIT-PARAM], u_k ∈ ℝ⁵",
           meaning: "How Parametric Music, Ambient Lighting (180 lx green / 20 lx purple), and Wrist Haptics (40–65 bpm) push Valence and Arousal at step k.",
-          code: "Planned: src/models/actuators.py (tagged [LIT-PARAM])"
+          code: "Phase 3 (not yet implemented): VirtualSubject.B is None in Phase 2"
         },
         {
           sym: "y_k ∈ ℝᴰ",
@@ -481,6 +668,370 @@ window.PAPER_DATA = {
       proved: "Burnout severity strongly correlates with stress, anxiety, depression, and maladaptive emotion regulation strategies (F(3,155) = 5.855, p < 0.001).",
       limitation: "Questionnaire/clinical study without wearable BCI hardware.",
       howWeUseIt: "Opens §1 Introduction (main.tex L51) to ground the clinical and workplace urgency of emotion regulation."
+    },
+    {
+      key: "sorodoc2026fourtier",
+      authors: "Sorodoc, M.-G., & Rusu Both, R.",
+      year: 2026,
+      title: "Quantifying Data Leakage in EEG Emotion Classification: A Four-Tier Evaluation Framework",
+      venue: "ICSTCC 2026 (30th Int. Conf. System Theory, Control and Computing), pp. 1160–1165",
+      doi: "10.1109/ICSTCC70941.2026.11801623",
+      group: "Own prior work",
+      sampleSize: "DEAP, 32 subjects",
+      proved: "Our own prior paper: splitting short windows of the same trial between training and test sets inflates DEAP emotion classification scores.",
+      limitation: "Covers evaluation leakage only, not preprocessing choices.",
+      howWeUseIt: "Cited in §1 as the authors' prior work; the current paper studies the complementary question (what preprocessing removes). No text, tables or figures are reused."
+    },
+    {
+      key: "ojala2010permutation",
+      authors: "Ojala, M., & Garriga, G. C.",
+      year: 2010,
+      title: "Permutation Tests for Studying Classifier Performance",
+      venue: "J. Mach. Learn. Res. 11:1833–1863",
+      doi: "none (JMLR)",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: label-shuffle (permutation) null distributions for classifier scores. Not cited in main.tex yet."
+    },
+    {
+      key: "grandchamp2011single",
+      authors: "Grandchamp, R., & Delorme, A.",
+      year: 2011,
+      title: "Single-Trial Normalization for Event-Related Spectral Decomposition Reduces Sensitivity to Noisy Trials",
+      venue: "Front. Psychol. 2:236",
+      doi: "10.3389/fpsyg.2011.00236",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: single-trial baseline normalization of spectral power. Not cited in main.tex yet."
+    },
+    {
+      key: "steegen2016increasing",
+      authors: "Steegen, S., Tuerlinckx, F., Gelman, A., & Vanpaemel, W.",
+      year: 2016,
+      title: "Increasing Transparency Through a Multiverse Analysis",
+      venue: "Perspect. Psychol. Sci. 11(5):702–712",
+      doi: "10.1177/1745691616658637",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: multiverse framing of the preprocessing variants. Not cited in main.tex yet."
+    },
+    {
+      key: "varoquaux2018cross",
+      authors: "Varoquaux, G.",
+      year: 2018,
+      title: "Cross-validation failure: Small sample sizes lead to large error bars",
+      venue: "NeuroImage 180:68–77",
+      doi: "10.1016/j.neuroimage.2017.06.061",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: why small-N cross-validation estimates need honest error bars. Not cited in main.tex yet."
+    },
+    {
+      key: "alday2019how",
+      authors: "Alday, P. M.",
+      year: 2019,
+      title: "How much baseline correction do we need in ERP research? Extended GLM model can replace baseline correction while lifting its limits",
+      venue: "Psychophysiology 56(12):e13451",
+      doi: "10.1111/psyp.13451",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: baseline subtraction vs baseline as a regressor. Not cited in main.tex yet."
+    },
+    {
+      key: "posadaquintero2020innovations",
+      authors: "Posada-Quintero, H. F., & Chon, K. H.",
+      year: 2020,
+      title: "Innovations in Electrodermal Activity Data Collection and Signal Processing: A Systematic Review",
+      venue: "Sensors 20(2):479",
+      doi: "10.3390/s20020479",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: EDA/GSR processing background. Not cited in main.tex yet."
+    },
+    {
+      key: "robbins2020how",
+      authors: "Robbins, K. A., Touryan, J., Mullen, T., Kothe, C., & Bigdely-Shamlo, N.",
+      year: 2020,
+      title: "How Sensitive Are EEG Results to Preprocessing Methods: A Benchmarking Study",
+      venue: "IEEE TNSRE 28(5):1081–1090",
+      doi: "10.1109/TNSRE.2020.2980223",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: prior evidence that EEG results depend on preprocessing. Not cited in main.tex yet."
+    },
+    {
+      key: "wilaiprasitporn2020affective",
+      authors: "Wilaiprasitporn, T., Ditthapron, A., Matchaparn, K., Tongbuasirilai, T., Banluesombatkul, N., & Chuangsuwanich, E.",
+      year: 2020,
+      title: "Affective EEG-Based Person Identification Using the Deep Learning Approach",
+      venue: "IEEE TCDS 12(3):486–496",
+      doi: "10.1109/TCDS.2019.2924648",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: participant identity is decodable from affective EEG (relates to T-SUBJ). Not cited in main.tex yet."
+    },
+    {
+      key: "clayson2021data",
+      authors: "Clayson, P. E., Baldwin, S. A., Rocha, H. A., & Larson, M. J.",
+      year: 2021,
+      title: "The data-processing multiverse of event-related potentials (ERPs)",
+      venue: "NeuroImage 245:118712",
+      doi: "10.1016/j.neuroimage.2021.118712",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: ERP processing multiverse. Not cited in main.tex yet."
+    },
+    {
+      key: "li2020perils",
+      authors: "Li, R., Johansen, J. S., Ahmed, H., Ilyevsky, T. V., Wilbur, R. B., Bharadwaj, H. M., & Siskind, J. M.",
+      year: 2020,
+      title: "The Perils and Pitfalls of Block Design for EEG Classification Experiments",
+      venue: "IEEE TPAMI (early access; volume/pages unverified)",
+      doi: "10.1109/TPAMI.2020.2973153",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: block-design / slow-drift confounds (relates to T-STIM, T-POS). Not cited in main.tex yet."
+    },
+    {
+      key: "delorme2023eeg",
+      authors: "Delorme, A.",
+      year: 2023,
+      title: "EEG is better left alone",
+      venue: "Sci. Rep. 13:2372",
+      doi: "10.1038/s41598-023-27528-0",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: minimal-preprocessing argument. Not cited in main.tex yet."
+    },
+    {
+      key: "kapoor2023leakage",
+      authors: "Kapoor, S., & Narayanan, A.",
+      year: 2023,
+      title: "Leakage and the reproducibility crisis in machine-learning-based science",
+      venue: "Patterns 4(9):100804",
+      doi: "10.1016/j.patter.2023.100804",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: leakage taxonomy. Not cited in main.tex yet."
+    },
+    {
+      key: "brookshire2024data",
+      authors: "Brookshire, G., Kasper, J., Blauch, N. M., Wu, Y. C., Glatt, R., Merrill, D. A., Gerrol, S., Yoder, K. J., Quirk, C., & Lucero, C.",
+      year: 2024,
+      title: "Data leakage in deep learning studies of translational EEG",
+      venue: "Front. Neurosci. 18:1373515",
+      doi: "10.3389/fnins.2024.1373515",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-03 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Planned for the related-work paragraph: subject-level leakage in EEG deep learning. Not cited in main.tex yet."
+    },
+    {
+      key: "khan2025role",
+      authors: "Khan, N. N., Sweet, T., Harvey, C. A., Knapp, C., Krusienski, D. J., & Thompson, D. E.",
+      year: 2025,
+      title: "The Role of Review Process Failures in Affective State Estimation: An Empirical Investigation of DEAP Dataset",
+      venue: "arXiv:2508.02417 (preprint)",
+      doi: "10.48550/arXiv.2508.02417",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Closest prior work for Phase 2d: a review of DEAP studies and their evaluation failures. Task 0 novelty gate reads it in full. Not cited in main.tex yet."
+    },
+    {
+      key: "lei2025impact",
+      authors: "Lei, P., Wu, M., Yi, W., & Mo, H.",
+      year: 2025,
+      title: "Impact of Trial-wise and Test Data Leakage on EEG-Based Emotion Classification",
+      venue: "4DMR@IJCAI 2025, CEUR-WS 4115:69–77",
+      doi: "",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Prior work on trial-wise leakage in DEAP. Phase 2d adds the baseline-subtraction factor it did not vary (to be confirmed in Task 0). Not cited in main.tex yet."
+    },
+    {
+      key: "kukhilava2025evaluation",
+      authors: "Kukhilava, N., Tsmindashvili, T., Kalandadze, R., Gupta, A., Katamadze, S., Brémond, F., Ferrari, L. M., Müller, P., & Wirth, B. E.",
+      year: 2025,
+      title: "Evaluation in EEG Emotion Recognition: State-of-the-Art Review and Unified Framework",
+      venue: "arXiv:2505.18175 (preprint)",
+      doi: "10.48550/arXiv.2505.18175",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Context for inconsistent evaluation protocols in EEG emotion recognition (Task 0). Not cited in main.tex yet."
+    },
+    {
+      key: "varoquaux2017assessing",
+      authors: "Varoquaux, G., Raamana, P. R., Engemann, D. A., Hoyos-Idrobo, A., Schwartz, Y., & Thirion, B.",
+      year: 2017,
+      title: "Assessing and tuning brain decoders: Cross-validation, caveats, and guidelines",
+      venue: "NeuroImage 145:166–179",
+      doi: "10.1016/j.neuroimage.2016.10.038",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Candidate citation for why trial-grouped CV is needed. Not cited in main.tex yet."
+    },
+    {
+      key: "roberts2017cross",
+      authors: "Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schröder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., & Dormann, C. F.",
+      year: 2017,
+      title: "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure",
+      venue: "Ecography 40(8):913–929",
+      doi: "10.1111/ecog.02881",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Candidate citation for blocked/grouped CV on structured data. Not cited in main.tex yet."
+    },
+    {
+      key: "allen2004issues",
+      authors: "Allen, J. J. B., Coan, J. A., & Nazarian, M.",
+      year: 2004,
+      title: "Issues and assumptions on the road from raw signals to metrics of frontal EEG asymmetry in emotion",
+      venue: "Biol. Psychol. 67(1–2):183–218",
+      doi: "10.1016/j.biopsycho.2004.03.007",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Candidate citation for the AF3 alpha analysis (processing choices change asymmetry metrics). Not cited in main.tex yet."
+    },
+    {
+      key: "smith2017assessing",
+      authors: "Smith, E. E., Reznik, S. J., Stewart, J. L., & Allen, J. J. B.",
+      year: 2017,
+      title: "Assessing and conceptualizing frontal EEG asymmetry: An updated primer on recording, processing, analyzing, and interpreting frontal alpha asymmetry",
+      venue: "Int. J. Psychophysiol. 111:98–114",
+      doi: "10.1016/j.ijpsycho.2016.11.005",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Candidate citation for the AF3 alpha analysis. Not cited in main.tex yet."
+    },
+    {
+      key: "zheng2015investigating",
+      authors: "Zheng, W.-L., & Lu, B.-L.",
+      year: 2015,
+      title: "Investigating Critical Frequency Bands and Channels for EEG-Based Emotion Recognition with Deep Neural Networks",
+      venue: "IEEE Trans. Auton. Ment. Dev. 7(3):162–175",
+      doi: "10.1109/TAMD.2015.2431497",
+      group: "Phase 2d references",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref/arXiv/CEUR). Findings not yet read in detail, so no result from this paper is quoted here.",
+      limitation: "To be filled in after reading the Methods/Results pages.",
+      howWeUseIt: "Candidate citation for differential-entropy (DE) features used in Phase 2d. Not cited in main.tex yet."
+    },
+    {
+      key: "benjamini1995controlling",
+      authors: "Benjamini, Y., & Hochberg, Y.",
+      year: 1995,
+      title: "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing",
+      venue: "J. R. Stat. Soc. B 57(1):289–300",
+      doi: "10.1111/j.2517-6161.1995.tb02031.x",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail.",
+      limitation: "To be completed after a full read.",
+      howWeUseIt: "Planned: BH-FDR q-values for the exploratory test family. Not cited in main.tex yet."
+    },
+    {
+      key: "kriegeskorte2009circular",
+      authors: "Kriegeskorte, N., Simmons, W. K., Bellgowan, P. S. F., & Baker, C. I.",
+      year: 2009,
+      title: "Circular analysis in systems neuroscience: the dangers of double dipping",
+      venue: "Nat. Neurosci. 12(5):535–540",
+      doi: "10.1038/nn.2303",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail.",
+      limitation: "To be completed after a full read.",
+      howWeUseIt: "Planned: Circularity / double dipping, as a framing for evaluation leakage. Not cited in main.tex yet."
+    },
+    {
+      key: "benedek2010continuous",
+      authors: "Benedek, M., & Kaernbach, C.",
+      year: 2010,
+      title: "A continuous measure of phasic electrodermal activity",
+      venue: "J. Neurosci. Methods 190(1):80–91",
+      doi: "10.1016/j.jneumeth.2010.04.028",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail.",
+      limitation: "To be completed after a full read.",
+      howWeUseIt: "Planned: EDA tonic/phasic background for the GSR results. Not cited in main.tex yet."
+    },
+    {
+      key: "leys2013detecting",
+      authors: "Leys, C., Ley, C., Klein, O., Bernard, P., & Licata, L.",
+      year: 2013,
+      title: "Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median",
+      venue: "J. Exp. Soc. Psychol. 49(4):764–766",
+      doi: "10.1016/j.jesp.2013.03.013",
+      group: "Phase 2c related work",
+      sampleSize: "Not yet extracted",
+      proved: "Onboarded 2026-12-04 (metadata verified against PDF page 1 and Crossref). Findings not yet read in detail.",
+      limitation: "To be completed after a full read.",
+      howWeUseIt: "Planned: Robust MAD-based outlier rule, a background for the clamping variants. Not cited in main.tex yet."
+    },
+    {
+      key: "yang2018emotion",
+      authors: "Yang, Y., Wu, Q., Qiu, M., Wang, Y., & Chen, X.",
+      year: 2018,
+      title: "Emotion Recognition from Multi-Channel EEG through Parallel Convolutional Recurrent Neural Network",
+      venue: "IJCNN 2018, pp. 1–7",
+      doi: "10.1109/IJCNN.2018.8489331",
+      group: "Phase 2c related work",
+      sampleSize: "DEAP, 32 subjects",
+      proved: "On DEAP, the mean of the 3 s pre-trial baseline is subtracted from each 1 s segment (p. 2, Eq. 2). Table II (p. 6) reports mean accuracy without vs with this step: valence 57.05±7.10 vs 90.80±3.08, arousal 61.78±9.61 vs 91.03±2.99. Evaluation: 2400 segments per subject, 10-fold cross-validation (p. 6).",
+      limitation: "To be completed after a full read.",
+      howWeUseIt: "Planned: Documents the DEAP baseline-removal practice our V00 variant mirrors. The paper does not state that folds were grouped by trial. Not cited in main.tex yet."
+    },
+    {
+      key: "yang2018continuous",
+      authors: "Yang, Y., Wu, Q., Fu, Y., & Chen, X.",
+      year: 2018,
+      title: "Continuous Convolutional Neural Network with 3D Input for EEG-Based Emotion Recognition",
+      venue: "ICONIP 2018, LNCS 11307, pp. 433–443",
+      doi: "10.1007/978-3-030-04239-4_39",
+      group: "Phase 2c related work",
+      sampleSize: "DEAP, 32 subjects",
+      proved: "The mean DE feature of three 1 s baseline segments is subtracted from each experimental segment (p. 4, Eq. 4). Case 1 (baseline discarded) is compared with Case 2 (baseline used) (p. 8). 10-fold cross-validation (p. 7).",
+      limitation: "To be completed after a full read.",
+      howWeUseIt: "Planned: Feature-level version of the DEAP baseline-removal practice. Not cited in main.tex yet."
     },
     {
       key: "wu2023affective",
@@ -780,6 +1331,123 @@ window.PAPER_DATA = {
       proved: "Identifies core ethical risks of closed-loop affective BCIs: mental privacy, emotional manipulation, loss of user agency/autonomy, and the need for hard safety bounds and user veto control.",
       limitation: "Philosophical/ethical framework requiring engineering implementation.",
       howWeUseIt: "Grounds our actuator saturation bounds, transparent non-responder reporting, and Section 4 ethical safeguards (main.tex L61, L83)."
+    },
+    {
+      key: "kalman1960new",
+      authors: "Kalman, R. E.",
+      year: 1960,
+      title: "A New Approach to Linear Filtering and Prediction Problems",
+      venue: "J. Basic Eng. 82(1):35–45",
+      doi: "10.1115/1.3662552",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods paper (no participants)",
+      proved: "Re-examines filtering and prediction with the state-transition method; derives the covariance equation of the optimal estimation error and the recursive optimal linear filter.",
+      limitation: "Assumes a known linear model with Gaussian noise — exactly what our Virtual Subjects can only approximate.",
+      howWeUseIt: "Cited in §2.5 for the online Kalman observer."
+    },
+    {
+      key: "rauch1965maximum",
+      authors: "Rauch, H. E., Tung, F., & Striebel, C. T.",
+      year: 1965,
+      title: "Maximum Likelihood Estimates of Linear Dynamic Systems",
+      venue: "AIAA J. 3(8):1445–1450",
+      doi: "10.2514/3.3166",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods paper (no participants)",
+      proved: "Gives maximum-likelihood filtering and smoothing estimates for linear dynamic systems with additive Gaussian noise (the RTS smoother).",
+      limitation: "Smoothing uses future samples, so it is only allowed offline on training trials.",
+      howWeUseIt: "Cited in §2.4: the RTS smoother forms the E-step of identification on training trials only (never online)."
+    },
+    {
+      key: "shumway1982approach",
+      authors: "Shumway, R. H. & Stoffer, D. S.",
+      year: 1982,
+      title: "An Approach to Time Series Smoothing and Forecasting Using the EM Algorithm",
+      venue: "J. Time Ser. Anal. 3(4):253–264",
+      doi: "10.1111/j.1467-9892.1982.tb00349.x",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods paper (economic series example)",
+      proved: "Combines the EM algorithm with Kalman smoothed estimates to estimate state-space parameters by maximum likelihood with missing observations.",
+      limitation: "EM can converge slowly; in our data it met tolerance for only 4 / 5 / 12 of 32 subjects within 30 iterations.",
+      howWeUseIt: "Cited in §2.4 for state-space EM identification of each Virtual Subject."
+    },
+    {
+      key: "dempster1977maximum",
+      authors: "Dempster, A. P., Laird, N. M., & Rubin, D. B.",
+      year: 1977,
+      title: "Maximum Likelihood from Incomplete Data via the EM Algorithm",
+      venue: "J. R. Stat. Soc. B 39(1):1–22",
+      doi: "10.1111/j.2517-6161.1977.tb01600.x",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods paper (no participants)",
+      proved: "Presents the general EM algorithm and shows monotone behaviour of the likelihood and convergence.",
+      limitation: "General framework; state-space specifics come from Shumway & Stoffer (1982).",
+      howWeUseIt: "Cited in §2.4 as the general EM reference."
+    },
+    {
+      key: "simon2006optimal",
+      authors: "Simon, D.",
+      year: 2006,
+      title: "Optimal State Estimation: Kalman, H∞, and Nonlinear Approaches",
+      venue: "Wiley (book)",
+      doi: "10.1002/0470045345",
+      group: "Phase 2 Methods",
+      sampleSize: "Textbook",
+      proved: "Ch. 5, Eq. (5.19), p. 129: the Joseph stabilized covariance update keeps the covariance symmetric positive definite.",
+      limitation: "Secondary source; the original Joseph form is in Bucy & Joseph (1968), which was not obtainable.",
+      howWeUseIt: "Cited in §2.5 for the Joseph-form covariance update in the observer."
+    },
+    {
+      key: "hoerl1970ridge",
+      authors: "Hoerl, A. E. & Kennard, R. W.",
+      year: 1970,
+      title: "Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+      venue: "Technometrics 12(1):55–67",
+      doi: "10.1080/00401706.1970.10488634",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods paper (no participants)",
+      proved: "Introduces ridge regression: biased least-squares estimation that stabilises nonorthogonal (collinear) problems.",
+      limitation: "The penalty must be tuned; we select it by inner cross-validation on training trials.",
+      howWeUseIt: "Cited in §2.4 for Stage-1 initialisation and as the static Ridge baseline that the Kalman observers did not beat."
+    },
+    {
+      key: "wilcoxon1945individual",
+      authors: "Wilcoxon, F.",
+      year: 1945,
+      title: "Individual Comparisons by Ranking Methods",
+      venue: "Biometrics Bull. 1(6):80–83",
+      doi: "10.2307/3001968",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods paper (worked examples)",
+      proved: "Uses rank sums instead of raw values to judge the significance of differences, including paired comparisons.",
+      limitation: "Tests location shifts only; we pair it with Cliff's δ for effect size.",
+      howWeUseIt: "Cited in §2.5 for the paired Wilcoxon signed-rank tests across N = 32 participants."
+    },
+    {
+      key: "cliff1993dominance",
+      authors: "Cliff, N.",
+      year: 1993,
+      title: "Dominance Statistics: Ordinal Analyses to Answer Ordinal Questions",
+      venue: "Psychol. Bull. 114(3):494–509",
+      doi: "10.1037/0033-2909.114.3.494",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods review (no participants)",
+      proved: "Proposes the dominance statistic d as a direct, robust ordinal measure of how two distributions overlap.",
+      limitation: "Magnitude labels (negligible/small) are conventions, not part of the statistic.",
+      howWeUseIt: "Cited in §2.5: every significant Phase 2 comparison has |δ| ≤ 0.195 (negligible to small)."
+    },
+    {
+      key: "aickin1996adjusting",
+      authors: "Aickin, M. & Gensler, H.",
+      year: 1996,
+      title: "Adjusting for Multiple Testing When Reporting Research Results: The Bonferroni vs Holm Methods",
+      venue: "Am. J. Public Health 86(5):726–728",
+      doi: "10.2105/ajph.86.5.726",
+      group: "Phase 2 Methods",
+      sampleSize: "Methods brief (worked example with 5 animals per group)",
+      proved: "Shows Holm's step-down procedure is uniformly more powerful than Bonferroni and gives Holm-adjusted P values: the smallest overall significance level at which each hypothesis is rejected.",
+      limitation: "Secondary source for Holm (1979), which could not be obtained; it cites Holm (1979) as its reference 1.",
+      howWeUseIt: "Cited in §2.5 for the Holm-adjusted p-values (p_Holm) reported for every comparison family."
     }
   ]
 };

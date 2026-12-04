@@ -8,11 +8,12 @@
 window.NOTEBOOK_DATA = {
   meta: {
     title: "2D Affective Control — Zero-to-Hero Learning Platform",
-    lastUpdated: "2026-11-18",
-    currentPhase: "Phase 1 Complete — Phase 2 Next",
-    testsPassed: "18 / 18 passed (95% coverage)",
+    lastUpdated: "2026-12-04",
+    currentPhase: "Phase 2c complete (G0–G4, 2026-12-03); Phase 2d planned (2026-12-04; 8 Phase 2d references onboarded, incl. Khan 2025, Lei 2025, Kukhilava 2025): does the DEAP baseline-subtraction gain depend on segment-level CV? Also tests filter causality, GSR/BVP, a CCNN replication, a reusable trial-fingerprint diagnostic, and (if the novelty gate allows) a survey of DEAP baseline-subtraction papers. Plan in docs/PHASE_2D_EXECUTION_PLAN.md. Closed-loop question (RQ-CL) stays out of scope.",
+    testsPassed: "147 / 147 passed (Phase 1, 2, 2b-fixed, 2c; >=94% coverage on src/analysis, 98% robust_clamp, 100% variants)",
     totalWindows: "153,600 valid control steps (1,280 trials × 120 steps @ Δt = 0.5 s)",
-    causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)"
+    causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)",
+    phase2cHighlight: "AF3 alpha-valence r=0.202 (p=1.19e-6) under V01 vs r=0.036 (p=0.186) under V00; V00 clips 57.43% of GSR. The pre-registered V01-vs-V00 rating contrast is NOT significant on any montage (Holm p 0.0625-0.2618). V01 Ridge beats the subject mean only on full_32 under Protocol B (HL=-0.0197, Holm p=0.0365) and in 0/6 tests under chronological Protocol A. Most of what V00 removes is participant identity and slow drift."
   },
 
   concepts: [
@@ -488,10 +489,10 @@ window.NOTEBOOK_DATA = {
     {
       id: "kalman-p2",
       title: "8. Phase 2: 2D State-Space & Kalman Observer",
-      phase: "Phase 2 (Next)",
+      phase: "Phase 2 (Done)",
       tag: "Control Theory",
       labType: "kalman-preview",
-      summary: "Identifying 32 Virtual Subjects (A, B, C, Q, R), scaling features, augmenting filter lags, and fusing sensors under dropout.",
+      summary: "Identified 96 stable, observable Virtual Subjects (32 participants × 3 montages) with a 4D lag-augmented model and a causal APS-Kalman observer — honestly benchmarked: it does not beat a static Ridge decoder on real DEAP data.",
       level1: {
         analogy: "Imagine tracking a submarine with two sonar systems: one is fast but static-filled (EEG), and the other is steady but delayed by 5 seconds (GSR/BVP). A **Kalman Filter** is the ultimate navigator: it keeps a 2D mental model of how emotion moves (`x_{k+1} = A x_k + B u_k`) and blends that prediction with incoming sensors based on how trustworthy each sensor is right now (`Q` vs. `R`). If an EEG wire pops loose or BVP is in cold start (`ω_BVP = 0.1`), the Kalman filter smoothly rides on its internal model and remaining sensors!",
         naiveTrap: "Feeding unscaled features (where `gsr_scr_power` is `8.73e8` and EEG is `~1.0`) directly into linear regression or a Kalman filter without scaling, delay augmentation, and collinearity pruning!",
@@ -499,25 +500,26 @@ window.NOTEBOOK_DATA = {
       },
       level2: {
         pipeline: [
-          "1. Pre-condition Phase 1 features on training splits only: apply `log1p`/robust z-score scaling (fixing the `8.73e8` GSR scale gap) and prune exact linear dependencies (`FAA = F4-F3`, `TBR`, `BAR`, `LF/HF`).",
-          "2. Augment the state vector to account for the `4.86 s` (`~10 steps`) causal GSR SCL group delay and gate low-amplitude BVP windows (`HR < 40 bpm` or `ω_BVP = 0.1`) by inflating `R_k`.",
-          "3. Identify subject-specific matrices `(A_i, B_i, C_i, Q_i, R_i)` for all `N = 32` Virtual Subjects with sequential Affective Priming Score (`APS`, Gutierrez Maestro et al. 2025) transition weighting.",
-          "4. Verify asymptotic stability (`ρ(A_i) < 1`) and observability (`rank(obsv(A_i, C_i)) == 2`) on held-out test trials."
+          "1. Rebuild each participant's true viewing order (Trial 1–40) from `participant_ratings.xls`, because the `.dat` files are sorted by video ID, not by viewing order.",
+          "2. Pre-condition on training trials only: prune exact linear EEG combinations (D_eff = 139 / 35 / 27), `signed_log1p` five heavy-tailed peripheral features, robust-scale and clip to [-5, 5], and gate 5,712 of 153,600 BVP windows (3.72%) with q_BVP = 0.1.",
+          "3. Model a 4D state z_k = [V, A, V_ans, A_ans]: the fast affect state plus an autonomic copy lagging with α = exp(-0.5 / 4.856 s) = 0.9022. Identify (A_i, C_aug,i, Q_i, R_i) per subject by Ridge initialisation + RTS-smoother EM, with the post-trial rating used only as a soft anchor at t = 60 s. B_i is left empty until Phase 3.",
+          "4. Estimate online with a Joseph-form Kalman filter whose R_k inflates for bad BVP (100×), disconnected EEG (10^6), and a causal Affective Priming Score; compare it with Ridge, a 2D Kalman, and a 4D Kalman under Protocol A (chronological 32/8) and Protocol B (5-fold stratified)."
         ],
-        tradeoffs: "Regularized subspace/state-space identification prevents overfitting on `D = 146` (`full_32`) features when fitting 40 trials per subject.",
+        tradeoffs: "One rating per 60 s trial is very little supervision for a dynamic model: the identified A_i all sit near the prior (spectral radius ≈ 0.91), EM converged within 30 iterations for only 4 / 5 / 12 of 32 subjects, and the static Ridge decoder was as good (Protocol A) or better (Protocol B) than every Kalman variant. Quadrant balanced accuracy stayed near its chance level (0.320 on Protocol A).",
         labGuide: "Complete Mission 1 (enable `EEG Dropout` to see raw sensor error spike while the Kalman estimate stays bounded) and Mission 2 (raise `Model Trust 1/Q >= 8` during dropout to reduce estimation RMSE)."
       },
       level3: {
-        math: "x_{k+1} = A x_k + B u_k + w_k (w_k ~ N(0,Q)),  y_k = C x_k + v_k (v_k ~ N(0,R_k))  |  K_k = P_{k|k-1} C^T (C P_{k|k-1} C^T + R_k)^{-1}",
+        math: "z_{k+1} = [[A_i, 0], [(1-α)I, αI]] z_k + w_k (w_k ~ N(0,Q_i)),  y_k = [[C_f,i, 0], [0, C_s,i]] z_k + v_k (v_k ~ N(0,R_i,k))  |  R_i,k = (1 + λ_APS · APS_k^on) · R̃_i,k",
         variables: [
-          "A ∈ R^{2×2}, B ∈ R^{2×m}, C ∈ R^{D×2} : State transition, actuator input, and physiological observation matrices.",
-          "Q, R_k : Process noise covariance and time-varying measurement noise covariance (inflated when ω_BVP = 0.1 or EEG drops out).",
-          "K_k : Optimal Kalman gain balancing model prediction P_{k|k-1} against sensor innovation (y_k - C x̂_{k|k-1}).",
-          "APS : Affective Priming Score (Gutierrez Maestro et al., 2025) modeling emotional carry-over between consecutive trials."
+          "z_k ∈ R^4 : [Valence, Arousal, lagged Valence, lagged Arousal] in normalized [-1, 1] units (x = (SAM - 5) / 4).",
+          "A_i ∈ R^{2×2} : Subject affect dynamics; α = 0.9022 : autonomic lag pole from the measured 4.856 s SCL filter delay.",
+          "C_f,i / C_s,i : Fast map (EEG, phasic SCR, mean HR) and slow map (SCL mean/slope + five 30 s HRV features).",
+          "R̃_i,k : Identified R_i with the BVP sub-block × q_BVP^-2 and dropped-EEG diagonals × 10^6.",
+          "APS_k^on : Causal Affective Priming Score (τ = 0.1, Gutierrez Maestro et al. 2025, p. 4) computed only from past trials, never from the current trial's label."
         ],
-        codeWalkthrough: "Planned for `src/models/` in Phase 2, strictly following `docs/PHASE_1_AUDIT_REPORT.md` (§5 Recommendations 1–4) and `.agents/skills/control-theory-anti-inverse-crime/SKILL.md`."
+        codeWalkthrough: "`src/models/state_space.py` (identification), `kalman_observer.py` (Joseph-form filter + `compute_dynamic_R`), `aps_filter.py` (online APS + Priming Error), `ablation_runner.py` (Protocols A/B + Wilcoxon/Holm/Cliff's δ), `mismatch_benchmark.py` (anti-inverse-crime stress). Results: `results/phase2/*.json`, Table 1 and Fig. 1 in main.tex §3.1."
       },
-      codeRef: "docs/PHASE_1_AUDIT_REPORT.md (§5), .agents/skills/control-theory-anti-inverse-crime/SKILL.md, Gutierrez Maestro et al. (2025)",
+      codeRef: "src/models/, configs/phase2_observer.yaml, results/phase2/, main.tex §2.4–§2.5 & §3.1, docs/PHASE_2_AUDIT_REPORT.md",
       trivia: [
         {
           q: "[Level 1 · Warm-Up] How does our Kalman Filter handle a temporary EEG channel dropout or a BVP cold-start window (`ω_BVP = 0.1`)?",
@@ -548,6 +550,16 @@ window.NOTEBOOK_DATA = {
           ],
           answer: 0,
           explain: "Gutierrez Maestro et al. (2025) introduced the Affective Priming Score (APS) to capture sequential emotional carry-over across stimuli."
+        },
+        {
+          q: "[Level 3 · Honesty Check] What did Phase 2 find when the 4D APS-Kalman observer was compared with a static Ridge decoder on held-out DEAP trials?",
+          options: [
+            "No significant difference on Protocol A (p_Holm ≥ 0.512), and the 4D Kalman was significantly worse than Ridge on Protocol B; the APS gain was only over other Kalman variants and was small (|δ| ≤ 0.186).",
+            "The APS-Kalman halved the error of every baseline.",
+            "Ridge could not be fitted because DEAP has only one rating per trial."
+          ],
+          answer: 0,
+          explain: "Reported in main.tex §3.1 and Table 1. One post-trial rating per 60 s trial gives too little supervision for the dynamics to beat static decoding — a limitation the paper states openly."
         }
       ]
     },
@@ -911,7 +923,7 @@ window.NOTEBOOK_DATA = {
       summary: "Audited 27 BibTeX keys & 22 Section 1 claims against primary PDFs; unified main.tex; selected DEAP (Option A).",
       deliverables: [
         "docs/CLAIMS_EVIDENCE_MATRIX.md — verified every author, page, DOI, and quantitative claim.",
-        "main.tex + references.bib — 26 verified active references, clean 5-page build."
+        "main.tex + references.bib — 35 verified active references (26 Phase 0 + 9 Phase 2 methods), clean 9-page build."
       ]
     },
     {
@@ -928,18 +940,30 @@ window.NOTEBOOK_DATA = {
     {
       phase: "Phase 2",
       title: "2D State-Space Virtual Subjects & Kalman Observer",
-      status: "NEXT",
-      summary: "Identify (A, B, C, Q, R) for N=32 Virtual Subjects, scale/prune observations, augment delays, and add APS carry-over.",
+      status: "REVISION",
+      summary: "Gate G3 (2026-12-03) NOT PASSED: independent review found that two Phase 1 preprocessing choices (2 s EEG baseline subtraction; GSR clamp to ±5σ of the 3 s fixation) suppress real signal (AF3 alpha–valence r 0.21 → 0.05; 68% of GSR samples clipped), and the rung-0 null was mis-scored. The null below is provisional pending a Phase 1 feature revision. Previously reported: every rung (Ridge, cross-subject pooling, tuned Kalman, APS) only matches the subject-mean guess (0.49 vs 0.493, 0/12 significant); EEG blackouts change nothing; dynamics follow the prior. The observer is effectively the subject mean plus rating-sized noise — the measured sensing uncertainty handed to Phases 3–4. Earlier: analysis revised via the Phase 2b baseline ladder (docs/PHASE_2B_EXECUTION_PLAN.md: shuffled null → subject mean → Ridge → cross-subject pooling → Kalman → APS vs. inflation control). Previously: 96 stable & observable 4D lag-augmented Virtual Subjects; causal APS-Kalman observer gives small, significant gains over 2D/4D Kalman but no gain over static Ridge; quadrant accuracy near chance; bounded synthetic mismatch with ≤ 1.5 s blackout recovery.",
       deliverables: [
-        "Observation scaling (gsr_scr_power ~8.73e8 vs EEG ~10^0) & collinearity pruning.",
-        "Delay state augmentation for 4.86 s GSR SCL lag + BVP HR < 40 bpm quality gating.",
-        "Observability/stability checks (spectral radius, obsv(A, C)) on held-out trials."
+        "src/models/ (chronology, preconditioner, state_space, aps_filter, kalman_observer, ablation_runner, mismatch_benchmark) + configs/phase2_observer.yaml.",
+        "results/phase2/ — Virtual Subject NPZs, ablation & mismatch JSONs, Table 1, Fig. 1, manuscript macros.",
+        "main.tex §2.4–§2.5 & §3.1, CLAIMS_EVIDENCE_MATRIX.md §8–§10, docs/PHASE_2_AUDIT_REPORT.md."
+      ]
+    },
+    {
+      phase: "Phase 2c",
+      title: "Restructure: Does Preprocessing Hide Information in the Signal?",
+      status: "DONE (G0–G4; post-G4 audit 2026-12-03)",
+      summary: "Paper refocused on a signal-level question: what causal preprocessing removes. Nine locked variants scored on four DEAP targets (identity, video, ratings, trial position). Findings: V00 (2 s pre-trial log-subtraction + baseline ±5σ clamping) clips 57.43% of GSR / 25.97% of BVP and lowers AF3 alpha–valence r from 0.202 to 0.036; most removed information is identity (0.995–0.999 vs 0.552–0.723) and drift (0.533–0.701 vs 0.084–0.129). Noise-only model predicts r = 0.103 (observed 0.036). Planted signals follow the model ordinally (P1–P3) but not at full persistence (P4 fails, post hoc check D2). Primary V01-vs-V00 contrast not confirmed (Holm p 0.0625–0.2618); Protocol A 0/6 significant; confirmation V07 vs V01 HL −0.0015 to +0.0006. Cited as complementary to the authors' Four-Tier paper; 0 overlapping 12-word runs.",
+      deliverables: [
+        "docs/PHASE_2C_RESTRUCTURE_PLAN.md + docs/PHASE_2C_LOCK.md (locked G0), docs/PHASE_2C_DEVIATIONS.md (D1, D2).",
+        "src/features/variants.py, robust_clamp.py; src/analysis/ (targets, info_audit, planted); scripts/run_phase2c_*.py, compute_phase2c_stats.py, compute_phase2c_prediction_check.py, export_phase2c_macros.py.",
+        "results/phase2c/ (audit, planted, prediction_check, ladder, stats, figures A–D, macros, tables).",
+        "manuscript/main.tex rewritten (old version archived in archive/main_v1_closed_loop_2026-12-03.tex), cover_letter.tex; docs/PHASE_2C_AUDIT_REPORT.md, PHASE_2C_G3_REVIEW.md, CLAIMS_EVIDENCE_MATRIX.md §13–13a."
       ]
     },
     {
       phase: "Phase 3",
       title: "Three-Actuator Coordination Model (Music + Lighting + Haptics)",
-      status: "PLANNED",
+      status: "NEXT",
       summary: "Parameterize Music, Lighting (Li 2025), and Wrist Haptics (Azevedo 2017) to decouple Valence & Arousal.",
       deliverables: [
         "Literature-grounded actuator input matrix B_act tagged [LIT-PARAM].",
@@ -987,6 +1011,11 @@ window.NOTEBOOK_DATA = {
     { term: "ω_BVP Confidence", cat: "Code & Files", concept: "bvp-features", def: "Quality scalar (0.1 during cold start / <2 beats, else 1.0) so downstream observers downweight degraded BVP." },
     { term: "Kalman Filter", cat: "Control Theory", concept: "kalman-p2", def: "Optimal recursive estimator that fuses noisy sensors with a state-space model (A, B, C, Q, R)." },
     { term: "APS (Affective Priming Score)", cat: "Literature", concept: "kalman-p2", def: "Sequential emotional carry-over metric (Gutierrez Maestro et al., 2025) inspiring our transition weighting." },
+    { term: "Virtual Subject", cat: "Control Theory", concept: "kalman-p2", def: "A per-participant state-space model (A_i, C_aug,i, Q_i, R_i) identified from that participant's DEAP features; the plant for later controller tests." },
+    { term: "Lag-Augmented State", cat: "Control Theory", concept: "kalman-p2", def: "Extra state copy [V_ans, A_ans] that follows the fast affect with pole α = 0.9022, modelling the 4.856 s skin-conductance filter delay." },
+    { term: "Priming Error (PE)", cat: "Literature", concept: "kalman-p2", def: "Fraction of quadrant changes where the prediction wrongly repeats the previous trial's quadrant (Gutierrez Maestro et al., 2025, p. 5)." },
+    { term: "Chance Balanced Accuracy", cat: "Statistics", concept: "kalman-p2", def: "Score of a constant guess: 1/K when K quadrants appear in the test trials (Protocol A mean 0.320), not always 0.25." },
+    { term: "Protocol A / Protocol B", cat: "Statistics", concept: "kalman-p2", def: "A: train on viewing-order trials 1–32, test 33–40 (keeps carry-over). B: 5-fold quadrant-stratified CV (no carry-over terms)." },
     { term: "Tempo–Valence Crossover", cat: "Literature", concept: "three-actuators", def: "Side effect (Agres et al., 2023/2025) where slowing music to lower arousal accidentally makes it sound sadder." },
     { term: "MPC (Model Predictive Control)", cat: "Control Theory", concept: "anti-inverse-crime", def: "Optimal controller that predicts future states over a horizon while respecting actuator safety limits." },
     { term: "Anti-Inverse Crime", cat: "Control Theory", concept: "anti-inverse-crime", def: "Testing controllers under noise, parameter mismatch, and dropouts rather than exact nominal models." },
@@ -995,10 +1024,21 @@ window.NOTEBOOK_DATA = {
 
   codebaseMap: [
     { path: "main.tex", role: "Single source of truth for the Elsevier BSPC manuscript." },
-    { path: "references.bib", role: "26 verified BibTeX references with DOIs." },
+    { path: "references.bib", role: "35 verified BibTeX references with DOIs." },
     { path: "AGENTS.md", role: "Unbreakable research rules (Rules 1–8 including Notebook Sync)." },
     { path: "docs/CLAIMS_EVIDENCE_MATRIX.md", role: "Maps every claim & number to primary PDFs or script outputs." },
     { path: "docs/PHASE_1_AUDIT_REPORT.md", role: "Adversarial sign-off report for Phase 1 + open Phase 2 items." },
+    { path: "docs/PHASE_2_AUDIT_REPORT.md", role: "Phase 2 audit: test results, verified findings, honest limitations, open items." },
+    { path: "docs/PHASE_2B_AUDIT_REPORT.md", role: "Phase 2b audit: gates, primary null result, predictions scorecard, robustness, Phase 3–4 hand-off." },
+    { path: "results/phase2b/observer_error_model.json", role: "Measured observer-error model for the Phase 3–4 value-of-sensing study." },
+    { path: "docs/PHASE_2B_EXECUTION_PLAN.md", role: "Phase 2b revision plan: baseline ladder, locked predictions, fair tuning, revised stress tests." },
+    { path: "manuscript/Review_Report_main.md", role: "Independent four-reviewer review of manuscript and code (2026-12-02)." },
+    { path: "configs/phase2_observer.yaml", role: "Locked Phase 2 hyperparameters, each tagged [DATA-ID] / [LIT-PARAM] / [SYNTH-ASSUMP]." },
+    { path: "src/models/state_space.py", role: "4D lag-augmented Virtual Subject identification (Ridge + RTS-EM) and baselines." },
+    { path: "src/models/kalman_observer.py", role: "Joseph-form Kalman observer with dynamic R_k (BVP gate, EEG dropout, APS)." },
+    { path: "src/models/aps_filter.py", role: "Strictly causal online APS and Priming Error." },
+    { path: "src/models/mismatch_benchmark.py", role: "Anti-inverse-crime plant mismatch + EEG blackout stress test." },
+    { path: "scripts/export_phase2_manuscript_macros.py", role: "Writes every Phase 2 number cited in main.tex as a LaTeX macro (no hand-typed results)." },
     { path: "docs/deap_sha256_manifest.json", role: "Cryptographic SHA-256 checksums for all 32 DEAP .dat files." },
     { path: "configs/eeg_features.yaml", role: "EEG bands, 128 Hz sampling, 2 s window, 0.5 s step, 3 montages." },
     { path: "configs/peripheral_features.yaml", role: "GSR & BVP filter cutoffs, 30 s HRV window, refractory & fallback rules." },
