@@ -45,7 +45,7 @@
       <div>
         <h1 style="margin-bottom:6px;">Interactive Paper Companion (<code>main.tex</code>)</h1>
         <p class="muted" style="margin:0;">
-          Follow our Elsevier <em>Biomedical Signal Processing and Control</em> manuscript paragraph-by-paragraph: what the paper says, plain-English translation, equation X-rays, defense Q&amp;A, and all 26 cited studies.
+          Follow our Elsevier <em>Biomedical Signal Processing and Control</em> manuscript paragraph-by-paragraph: what the paper says, plain-English translation, equation X-rays, defense Q&amp;A, and all 35 cited studies.
         </p>
       </div>
     </div>
@@ -55,7 +55,7 @@
       <button class="btn btn-sm pmode-btn" type="button" data-pm="reader" aria-pressed="true">1. Step-by-Step main.tex Reader (10 Sections)</button>
       <button class="btn btn-sm pmode-btn" type="button" data-pm="xray" aria-pressed="false">2. Equation X-Ray &amp; 63s Trial Trace</button>
       <button class="btn btn-sm pmode-btn" type="button" data-pm="defense" aria-pressed="false">3. Professor / Reviewer Defense Q&amp;A (8)</button>
-      <button class="btn btn-sm pmode-btn" type="button" data-pm="lit" aria-pressed="false">4. All 26 Cited Papers Explorer</button>
+      <button class="btn btn-sm pmode-btn" type="button" data-pm="lit" aria-pressed="false">4. All 35 Cited Papers Explorer</button>
     </div>
 
     <!-- MODE 1: Step-by-Step Annotated Manuscript Reader -->
@@ -92,13 +92,13 @@
       </div>
     </section>
 
-    <!-- MODE 4: All 26 Cited Papers Explorer (Literature Matrix) -->
+    <!-- MODE 4: All 35 Cited Papers Explorer (Literature Matrix) -->
     <section id="paneLit" hidden>
       <div class="surface">
-        <h2>All 26 Verified Cited Papers in <code>references.bib</code></h2>
+        <h2>All 35 Verified Cited Papers in <code>references.bib</code></h2>
         <p class="muted">Every reference audited against its primary PDF in <code>docs/CLAIMS_EVIDENCE_MATRIX.md</code>: cohort size ($N$), what they proved, their limitation, and how <code>main.tex</code> uses them.</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <input id="litSearch" type="search" placeholder="Search author, year, topic, or BibTeX key (press /)..." aria-label="Search 26 cited papers"
+          <input id="litSearch" type="search" placeholder="Search author, year, topic, or BibTeX key (press /)..." aria-label="Search 35 cited papers"
             style="flex:1; min-width:220px; min-height:44px; padding:10px 14px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-code); color:var(--text); font-family:var(--font-sans); font-size:14.5px;" />
         </div>
         <div id="litCatChips" class="chip-bank" role="group" aria-label="Filter papers by role"></div>
@@ -407,10 +407,10 @@
       });
 
       // ----------------------------------------------------------------------
-      // MODE 4: All 26 Cited Papers Explorer
+      // MODE 4: All 35 Cited Papers Explorer
       // ----------------------------------------------------------------------
-      const litCats = ["All 26", ...new Set(P.citations.map((c) => c.group))];
-      let activeLitCat = "All 26";
+      const litCats = ["All 35", ...new Set(P.citations.map((c) => c.group))];
+      let activeLitCat = "All 35";
       const litChipsEl = document.getElementById("litCatChips");
       const litGridEl = document.getElementById("litGrid");
       const litSearchEl = document.getElementById("litSearch");
@@ -418,14 +418,14 @@
       litChipsEl.innerHTML = litCats
         .map(
           (cat) =>
-            `<button class="btn btn-sm lcat-btn" type="button" data-cat="${cat}" aria-pressed="${cat === "All 26"}">${cat}</button>`
+            `<button class="btn btn-sm lcat-btn" type="button" data-cat="${cat}" aria-pressed="${cat === "All 35"}">${cat}</button>`
         )
         .join("");
 
       function renderLit() {
         const q = litSearchEl.value.trim().toLowerCase();
         const filtered = P.citations.filter((c) => {
-          const catOk = activeLitCat === "All 26" || c.group === activeLitCat;
+          const catOk = activeLitCat === "All 35" || c.group === activeLitCat;
           const qOk =
             !q ||
             c.key.toLowerCase().includes(q) ||

@@ -9,7 +9,7 @@ window.NOTEBOOK_DATA = {
   meta: {
     title: "2D Affective Control — Zero-to-Hero Learning Platform",
     lastUpdated: "2026-12-04",
-    currentPhase: "Phase 2c complete (G0–G4, 2026-12-03); Phase 2d planned (2026-12-04; 8 Phase 2d references onboarded, incl. Khan 2025, Lei 2025, Kukhilava 2025): does the DEAP baseline-subtraction gain depend on segment-level CV? Also tests filter causality, GSR/BVP, a CCNN replication, a reusable trial-fingerprint diagnostic, and (if the novelty gate allows) a survey of DEAP baseline-subtraction papers. Plan in docs/PHASE_2D_EXECUTION_PLAN.md. Closed-loop question (RQ-CL) stays out of scope.",
+    currentPhase: "Phase 2d experiment and statistics complete (2026-12-04): 32 subjects x 308 cells, locked config. All 4 primary H1 interaction tests significant after Holm correction (n=32, rank-biserial 1.0; HL interaction valence/logreg 0.226, valence/knn 0.304, arousal/logreg 0.228, arousal/knn 0.310; source results/phase2d/stats.json). Under trial-grouped CV the baseline-subtraction gain disappears; under segment-level CV it reappears even with shuffled labels. Survey DRAFT (10 included, 6 closed-access pending; user spot-check pending). Remaining: G3 adversarial review (Task 10), RQ4 manuscript integration (Task 11), final branch review. See docs/PHASE_2D_STATUS.md. Closed-loop question (RQ-CL) stays out of scope.",
     testsPassed: "147 / 147 passed (Phase 1, 2, 2b-fixed, 2c; >=94% coverage on src/analysis, 98% robust_clamp, 100% variants)",
     totalWindows: "153,600 valid control steps (1,280 trials × 120 steps @ Δt = 0.5 s)",
     causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)",
