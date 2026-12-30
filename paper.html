@@ -45,23 +45,41 @@
       <div>
         <h1 style="margin-bottom:6px;">Interactive Paper Companion (<code>main.tex</code>)</h1>
         <p class="muted" style="margin:0;">
-          Follow our Elsevier <em>Biomedical Signal Processing and Control</em> manuscript paragraph-by-paragraph: what the paper says, plain-English translation, equation X-rays, defense Q&amp;A, and all 35 cited studies.
+          Follow our Elsevier <em>Biomedical Signal Processing and Control</em> manuscript paragraph-by-paragraph: what the paper says, plain-English translation, equation X-rays, defense Q&amp;A, and cards for the cited studies.
         </p>
       </div>
     </div>
 
     <!-- 4-Mode Switcher (Swipeable on Mobile) -->
     <div class="pack-tabs" role="tablist" aria-label="Paper companion modes">
-      <button class="btn btn-sm pmode-btn" type="button" data-pm="reader" aria-pressed="true">1. Step-by-Step main.tex Reader (10 Sections)</button>
+      <button class="btn btn-sm pmode-btn" type="button" data-pm="reader" aria-pressed="true">1. Step-by-Step main.tex Reader</button>
       <button class="btn btn-sm pmode-btn" type="button" data-pm="xray" aria-pressed="false">2. Equation X-Ray &amp; 63s Trial Trace</button>
-      <button class="btn btn-sm pmode-btn" type="button" data-pm="defense" aria-pressed="false">3. Professor / Reviewer Defense Q&amp;A (8)</button>
-      <button class="btn btn-sm pmode-btn" type="button" data-pm="lit" aria-pressed="false">4. All 35 Cited Papers Explorer</button>
+      <button class="btn btn-sm pmode-btn" type="button" data-pm="defense" aria-pressed="false">3. Professor / Reviewer Defense Q&amp;A (10)</button>
+      <button class="btn btn-sm pmode-btn" type="button" data-pm="lit" aria-pressed="false">4. Paper Cards Explorer</button>
     </div>
 
     <!-- MODE 1: Step-by-Step Annotated Manuscript Reader -->
     <section id="paneReader">
       <div id="paperSecRail" class="concept-rail" aria-label="Jump to paper section"></div>
       <div id="paperSectionsList"></div>
+      <section class="surface" id="swapLab" aria-labelledby="swapLabTitle">
+        <h2 id="swapLabTitle">Try it: which baseline, which folds?</h2>
+        <p class="muted">Choose what is subtracted from each trial and how the folds are drawn. Values are mean balanced accuracy over 32 participants (EEG), read from <code>stats.json</code> in <code>results/phase2d/</code>, <code>results/phase2d_control/</code> and <code>results/phase2d_random_offset/</code>.</p>
+        <div class="chip-bank" role="group" aria-label="Fold type">
+          <button class="game-chip selected" type="button" data-sw="split" data-v="segment" aria-pressed="true">Segment-level folds</button>
+          <button class="game-chip" type="button" data-sw="split" data-v="trial" aria-pressed="false">Trial-grouped folds</button>
+        </div>
+        <div class="chip-bank" role="group" aria-label="Target">
+          <button class="game-chip selected" type="button" data-sw="target" data-v="valence" aria-pressed="true">Valence</button>
+          <button class="game-chip" type="button" data-sw="target" data-v="arousal" aria-pressed="false">Arousal</button>
+        </div>
+        <div class="chip-bank" role="group" aria-label="Model">
+          <button class="game-chip selected" type="button" data-sw="model" data-v="logreg" aria-pressed="true">Logistic regression</button>
+          <button class="game-chip" type="button" data-sw="model" data-v="knn" aria-pressed="false">k-nearest neighbours</button>
+        </div>
+        <div id="swapBars" class="surface-lab" aria-live="polite"></div>
+        <div id="swapNote" class="note-box" style="margin-bottom:0;"></div>
+      </section>
     </section>
 
     <!-- MODE 2: Interactive Equation X-Ray & 63-Second Trial Data Trace -->
@@ -92,13 +110,13 @@
       </div>
     </section>
 
-    <!-- MODE 4: All 35 Cited Papers Explorer (Literature Matrix) -->
+    <!-- MODE 4: Paper Cards Explorer (Literature Matrix) -->
     <section id="paneLit" hidden>
       <div class="surface">
-        <h2>All 35 Verified Cited Papers in <code>references.bib</code></h2>
-        <p class="muted">Every reference audited against its primary PDF in <code>docs/CLAIMS_EVIDENCE_MATRIX.md</code>: cohort size ($N$), what they proved, their limitation, and how <code>main.tex</code> uses them.</p>
+        <h2>All Paper Cards</h2>
+        <p class="muted">66 cards: papers cited in the current manuscript, in its archived first version, or kept as background. Claims used in <code>main.tex</code> are traced to page numbers in <code>docs/CLAIMS_EVIDENCE_MATRIX.md</code>.</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <input id="litSearch" type="search" placeholder="Search author, year, topic, or BibTeX key (press /)..." aria-label="Search 35 cited papers"
+          <input id="litSearch" type="search" placeholder="Search author, year, topic, or BibTeX key (press /)..." aria-label="Search paper cards"
             style="flex:1; min-width:220px; min-height:44px; padding:10px 14px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-code); color:var(--text); font-family:var(--font-sans); font-size:14.5px;" />
         </div>
         <div id="litCatChips" class="chip-bank" role="group" aria-label="Filter papers by role"></div>
@@ -269,6 +287,42 @@
         });
       });
 
+      // Swapped-baseline explainer (place it right after its card)
+      const swapSec = document.getElementById("swapLab");
+      const swapCard = document.getElementById("sec-v2-swap");
+      if (swapCard) swapCard.after(swapSec);
+      const sw = { split: "segment", target: "valence", model: "logreg" };
+      function renderSwap() {
+        const d = P.swapLab.scores[`${sw.target}|${sw.model}|${sw.split}`];
+        const id = P.swapLab.trialIdentity[sw.model];
+        const rows = [["No subtraction", d.none], ["Own baseline", d.own], ["Another trial's baseline", d.swapped], ["Random vector per trial", d.random]];
+        document.getElementById("swapBars").innerHTML = rows
+          .map(([name, val]) => `
+            <div style="margin:0 0 12px;">
+              <div style="display:flex; justify-content:space-between; font-size:14px;"><span>${name}</span><strong>${val.toFixed(3)}</strong></div>
+              <div style="position:relative; height:14px; background:var(--bg-code); border-radius:4px; overflow:hidden;">
+                <div style="width:${val * 100}%; height:100%; background:var(--b1b-blue);"></div>
+                <div style="position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--b1b-coral);"></div>
+              </div>
+            </div>`)
+          .join("") + '<p class="muted" style="margin:0; font-size:12.5px;">Vertical line: 0.5, the score of guessing.</p>';
+        document.getElementById("swapNote").innerHTML = sw.split === "segment"
+          ? `<strong>The wrong baseline works as well as the right one, and random numbers do nearly as well or better.</strong> Pieces of each test trial were in training, and the shared offset marks them. One second of EEG identifies its trial at ${id.own.toFixed(3)} after subtraction (${id.swapped.toFixed(3)} with another trial's baseline, ${id.random.toFixed(3)} with a random vector, ${id.none.toFixed(3)} without; chance 0.025).`
+          : "<strong>No gain from any baseline.</strong> The test trials are completely new, so recognising a trial does not help.";
+      }
+      swapSec.querySelectorAll("[data-sw]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          State.playSound("tap");
+          sw[btn.dataset.sw] = btn.dataset.v;
+          swapSec.querySelectorAll(`[data-sw="${btn.dataset.sw}"]`).forEach((b) => {
+            b.classList.toggle("selected", b === btn);
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          renderSwap();
+        });
+      });
+      renderSwap();
+
       // ----------------------------------------------------------------------
       // MODE 2: Interactive Equation X-Ray & 63s Trial Data Trace
       // ----------------------------------------------------------------------
@@ -407,10 +461,10 @@
       });
 
       // ----------------------------------------------------------------------
-      // MODE 4: All 35 Cited Papers Explorer
+      // MODE 4: Paper Cards Explorer
       // ----------------------------------------------------------------------
-      const litCats = ["All 35", ...new Set(P.citations.map((c) => c.group))];
-      let activeLitCat = "All 35";
+      const litCats = ["All", ...new Set(P.citations.map((c) => c.group))];
+      let activeLitCat = "All";
       const litChipsEl = document.getElementById("litCatChips");
       const litGridEl = document.getElementById("litGrid");
       const litSearchEl = document.getElementById("litSearch");
@@ -418,14 +472,14 @@
       litChipsEl.innerHTML = litCats
         .map(
           (cat) =>
-            `<button class="btn btn-sm lcat-btn" type="button" data-cat="${cat}" aria-pressed="${cat === "All 35"}">${cat}</button>`
+            `<button class="btn btn-sm lcat-btn" type="button" data-cat="${cat}" aria-pressed="${cat === "All"}">${cat}</button>`
         )
         .join("");
 
       function renderLit() {
         const q = litSearchEl.value.trim().toLowerCase();
         const filtered = P.citations.filter((c) => {
-          const catOk = activeLitCat === "All 35" || c.group === activeLitCat;
+          const catOk = activeLitCat === "All" || c.group === activeLitCat;
           const qOk =
             !q ||
             c.key.toLowerCase().includes(q) ||

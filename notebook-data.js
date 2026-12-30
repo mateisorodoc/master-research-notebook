@@ -8,9 +8,9 @@
 window.NOTEBOOK_DATA = {
   meta: {
     title: "2D Affective Control — Zero-to-Hero Learning Platform",
-    lastUpdated: "2026-12-04",
-    currentPhase: "Phase 2d experiment and statistics complete (2026-12-04): 32 subjects x 308 cells, locked config. All 4 primary H1 interaction tests significant after Holm correction (n=32, rank-biserial 1.0; HL interaction valence/logreg 0.226, valence/knn 0.304, arousal/logreg 0.228, arousal/knn 0.310; source results/phase2d/stats.json). Under trial-grouped CV the baseline-subtraction gain disappears; under segment-level CV it reappears even with shuffled labels. Survey DRAFT (10 included, 6 closed-access pending; user spot-check pending). Remaining: G3 adversarial review (Task 10), RQ4 manuscript integration (Task 11), final branch review. See docs/PHASE_2D_STATUS.md. Closed-loop question (RQ-CL) stays out of scope.",
-    testsPassed: "147 / 147 passed (Phase 1, 2, 2b-fixed, 2c; >=94% coverage on src/analysis, 98% robust_clamp, 100% variants)",
+    lastUpdated: "2026-12-31",
+    currentPhase: "Manuscript v4 (2026-12-31): RQ1–RQ4 complete and revised after a second review, plus post hoc controls. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, supervisor review, repository DOI. Closed-loop control is a separate paper.",
+    testsPassed: "283 / 283 passed (full suite, 41 files, 2026-12-31)",
     totalWindows: "153,600 valid control steps (1,280 trials × 120 steps @ Δt = 0.5 s)",
     causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)",
     phase2cHighlight: "AF3 alpha-valence r=0.202 (p=1.19e-6) under V01 vs r=0.036 (p=0.186) under V00; V00 clips 57.43% of GSR. The pre-registered V01-vs-V00 rating contrast is NOT significant on any montage (Holm p 0.0625-0.2618). V01 Ridge beats the subject mean only on full_32 under Protocol B (HL=-0.0197, Holm p=0.0365) and in 0/6 tests under chronological Protocol A. Most of what V00 removes is participant identity and slow drift."
@@ -940,7 +940,7 @@ window.NOTEBOOK_DATA = {
     {
       phase: "Phase 2",
       title: "2D State-Space Virtual Subjects & Kalman Observer",
-      status: "REVISION",
+      status: "SUPERSEDED BY 2C",
       summary: "Gate G3 (2026-12-03) NOT PASSED: independent review found that two Phase 1 preprocessing choices (2 s EEG baseline subtraction; GSR clamp to ±5σ of the 3 s fixation) suppress real signal (AF3 alpha–valence r 0.21 → 0.05; 68% of GSR samples clipped), and the rung-0 null was mis-scored. The null below is provisional pending a Phase 1 feature revision. Previously reported: every rung (Ridge, cross-subject pooling, tuned Kalman, APS) only matches the subject-mean guess (0.49 vs 0.493, 0/12 significant); EEG blackouts change nothing; dynamics follow the prior. The observer is effectively the subject mean plus rating-sized noise — the measured sensing uncertainty handed to Phases 3–4. Earlier: analysis revised via the Phase 2b baseline ladder (docs/PHASE_2B_EXECUTION_PLAN.md: shuffled null → subject mean → Ridge → cross-subject pooling → Kalman → APS vs. inflation control). Previously: 96 stable & observable 4D lag-augmented Virtual Subjects; causal APS-Kalman observer gives small, significant gains over 2D/4D Kalman but no gain over static Ridge; quadrant accuracy near chance; bounded synthetic mismatch with ≤ 1.5 s blackout recovery.",
       deliverables: [
         "src/models/ (chronology, preconditioner, state_space, aps_filter, kalman_observer, ablation_runner, mismatch_benchmark) + configs/phase2_observer.yaml.",
@@ -952,18 +952,31 @@ window.NOTEBOOK_DATA = {
       phase: "Phase 2c",
       title: "Restructure: Does Preprocessing Hide Information in the Signal?",
       status: "DONE (G0–G4; post-G4 audit 2026-12-03)",
-      summary: "Paper refocused on a signal-level question: what causal preprocessing removes. Nine locked variants scored on four DEAP targets (identity, video, ratings, trial position). Findings: V00 (2 s pre-trial log-subtraction + baseline ±5σ clamping) clips 57.43% of GSR / 25.97% of BVP and lowers AF3 alpha–valence r from 0.202 to 0.036; most removed information is identity (0.995–0.999 vs 0.552–0.723) and drift (0.533–0.701 vs 0.084–0.129). Noise-only model predicts r = 0.103 (observed 0.036). Planted signals follow the model ordinally (P1–P3) but not at full persistence (P4 fails, post hoc check D2). Primary V01-vs-V00 contrast not confirmed (Holm p 0.0625–0.2618); Protocol A 0/6 significant; confirmation V07 vs V01 HL −0.0015 to +0.0006. Cited as complementary to the authors' Four-Tier paper; 0 overlapping 12-word runs.",
+      summary: "Paper refocused on a signal-level question: what causal preprocessing removes. Nine locked variants scored on four DEAP targets (identity, video, ratings, trial position). Findings: V00 (2 s pre-trial log-subtraction + baseline ±5σ clamping) clips 57.43% of GSR / 25.97% of BVP and lowers AF3 alpha–valence r from 0.202 to 0.036; most removed information is identity (0.995–0.999 vs 0.552–0.723) and drift (0.533–0.701 vs 0.084–0.129). Noise-only model predicts r = 0.101 (observed 0.036). Corrected 2026-12-29 (D5): with a refitted null, V00 still carries some rating information (p = 0.001), less than V01. Planted signals follow the model ordinally (P1–P3) but not at full persistence (P4 fails, post hoc check D2). Primary V01-vs-V00 contrast not confirmed (Holm p 0.0625–0.2618); Protocol A 0/6 significant; confirmation V07 vs V01 HL −0.0015 to +0.0006. Cited as complementary to the authors' Four-Tier paper; 0 overlapping 12-word runs.",
       deliverables: [
-        "docs/PHASE_2C_RESTRUCTURE_PLAN.md + docs/PHASE_2C_LOCK.md (locked G0), docs/PHASE_2C_DEVIATIONS.md (D1, D2).",
+        "docs/PHASE_2C_RESTRUCTURE_PLAN.md + docs/PHASE_2C_LOCK.md (locked G0), docs/PHASE_2C_DEVIATIONS.md (D1–D6).",
         "src/features/variants.py, robust_clamp.py; src/analysis/ (targets, info_audit, planted); scripts/run_phase2c_*.py, compute_phase2c_stats.py, compute_phase2c_prediction_check.py, export_phase2c_macros.py.",
         "results/phase2c/ (audit, planted, prediction_check, ladder, stats, figures A–D, macros, tables).",
         "manuscript/main.tex rewritten (old version archived in archive/main_v1_closed_loop_2026-12-03.tex), cover_letter.tex; docs/PHASE_2C_AUDIT_REPORT.md, PHASE_2C_G3_REVIEW.md, CLAIMS_EVIDENCE_MATRIX.md §13–13a."
       ]
     },
     {
+      phase: "Phase 2d",
+      title: "RQ4: Baseline Subtraction × Evaluation Split, and the Trial Fingerprint",
+      status: "DONE",
+      summary: "Locked experiment on 32 participants × 308 cells. All four primary interaction tests are significant after Holm correction and positive in every participant. With segment-level folds and subtraction, a 1 s segment identifies its trial at 0.981 (chance 0.025). Post hoc controls: another trial's baseline gives 0.858, a random vector 0.823, the own baseline 0.848, none 0.659 (valence, logistic regression). The CCNN agrees: another trial's baseline 0.807, own 0.774, none 0.608, shuffled labels 0.756.",
+      deliverables: [
+        "docs/PHASE_2D_LOCK.md, docs/PHASE_2D_DEVIATIONS.md (PD1–PD6), configs/phase2d.yaml (locked), configs/phase2d_control.yaml, phase2d_random_offset.yaml, phase2d_ccnn_checks.yaml.",
+        "scripts/run_phase2d_interaction.py, run_phase2d_control.py, compute_phase2d_stats.py; src/analysis/interaction.py.",
+        "results/phase2d/, results/phase2d_control/, results/phase2d_random_offset/ and results/phase2d_ccnn_checks/ (cells, statistics, figures, tables, macros).",
+        "Survey of DEAP baseline-subtraction papers: docs/PHASE_2D_SURVEY.md, results/phase2d/survey.csv.",
+        "manuscript/main.tex and manuscript/ResearchDraft_v4.pdf; scripts/build_submission.py and scripts/build_release.py."
+      ]
+    },
+    {
       phase: "Phase 3",
       title: "Three-Actuator Coordination Model (Music + Lighting + Haptics)",
-      status: "NEXT",
+      status: "SEPARATE PAPER",
       summary: "Parameterize Music, Lighting (Li 2025), and Wrist Haptics (Azevedo 2017) to decouple Valence & Arousal.",
       deliverables: [
         "Literature-grounded actuator input matrix B_act tagged [LIT-PARAM].",
@@ -1019,12 +1032,19 @@ window.NOTEBOOK_DATA = {
     { term: "Tempo–Valence Crossover", cat: "Literature", concept: "three-actuators", def: "Side effect (Agres et al., 2023/2025) where slowing music to lower arousal accidentally makes it sound sadder." },
     { term: "MPC (Model Predictive Control)", cat: "Control Theory", concept: "anti-inverse-crime", def: "Optimal controller that predicts future states over a horizon while respecting actuator safety limits." },
     { term: "Anti-Inverse Crime", cat: "Control Theory", concept: "anti-inverse-crime", def: "Testing controllers under noise, parameter mismatch, and dropouts rather than exact nominal models." },
-    { term: "Non-Responder Rate", cat: "Literature", concept: "anti-inverse-crime", def: "Fraction of users who fail to regulate; neurofeedback reviews report 16–57% (mean 38%, Sayal et al. 2025)." }
+    { term: "Non-Responder Rate", cat: "Literature", concept: "anti-inverse-crime", def: "Fraction of users who fail to regulate; neurofeedback reviews report 16–57% (mean 38%, Sayal et al. 2025)." },
+    { term: "Balanced Accuracy", cat: "Statistics", concept: "deap-data", def: "The average of the accuracy on each class. Guessing scores 0.5 with two classes, even when one class is more common." },
+    { term: "Segment-Level vs. Trial-Grouped Folds", cat: "Statistics", concept: "deap-data", def: "Segment-level folds spread the 1 s pieces of one trial over training and test. Trial-grouped folds keep all pieces of a trial on one side, so the model is tested on trials it has never seen." },
+    { term: "Trial Fingerprint", cat: "Statistics", concept: "deap-data", def: "A pattern shared by all pieces of a trial that lets a model recognise the trial and recall its label without reading emotion." },
+    { term: "Shuffled-Label Control", cat: "Statistics", concept: "deap-data", def: "Give every trial a random label. If the model still scores well, it is recognising trials, not learning emotion." },
+    { term: "Swapped-Baseline Control", cat: "Statistics", concept: "deap-data", def: "Subtract the resting level of a different trial. If the accuracy gain stays, the gain did not come from correcting the trial." },
+    { term: "Differential Entropy (DE)", cat: "Signal Processing", concept: "deap-data", def: "A feature that summarises how much a band-filtered signal varies; for a Gaussian signal it is the log of the variance plus a constant. RQ4 uses 4 bands × 32 channels." },
+    { term: "Post Hoc", cat: "Statistics", concept: "deap-data", def: "Decided after seeing results. Such an analysis can explain a finding, but it must be labelled, because it was not planned in advance." }
   ],
 
   codebaseMap: [
-    { path: "main.tex", role: "Single source of truth for the Elsevier BSPC manuscript." },
-    { path: "references.bib", role: "35 verified BibTeX references with DOIs." },
+    { path: "manuscript/main.tex", role: "Single source of truth for the Elsevier BSPC manuscript." },
+    { path: "manuscript/references.bib", role: "71 BibTeX entries: works cited in the paper, plus surveyed and background papers." },
     { path: "AGENTS.md", role: "Unbreakable research rules (Rules 1–8 including Notebook Sync)." },
     { path: "docs/CLAIMS_EVIDENCE_MATRIX.md", role: "Maps every claim & number to primary PDFs or script outputs." },
     { path: "docs/PHASE_1_AUDIT_REPORT.md", role: "Adversarial sign-off report for Phase 1 + open Phase 2 items." },
@@ -1054,7 +1074,15 @@ window.NOTEBOOK_DATA = {
     { path: "scripts/verify_feature_artifacts.py", role: "Verifies 153,600 windows & 0 NaN/Inf across HDF5/NPZ archives." },
     { path: "results/phase1_audit_metrics.json", role: "Verified group delays, latencies, and causality leak measurements." },
     { path: "results/phase1_extraction_summary.json", role: "Full-cohort archive sizes and window counts (153,600/montage)." },
-    { path: "tests/", role: "18 deterministic unit tests (95% coverage, 0.0 lookahead proof)." }
+    { path: "tests/", role: "Deterministic unit tests." },
+    { path: "src/analysis/interaction.py", role: "RQ4: 1 s segments, baseline subtraction, segment-level vs trial-grouped folds." },
+    { path: "scripts/run_phase2d_control.py", role: "Post hoc control: subtract the baseline of a different trial." },
+    { path: "results/phase2d/stats.json", role: "RQ4 statistics: interaction contrasts, trial identity, shuffled labels." },
+    { path: "results/phase2d_control/stats.json", role: "Swapped-baseline statistics." },
+    { path: "results/phase2d_random_offset/stats.json", role: "Random-vector control statistics." },
+    { path: "results/phase2d_ccnn_checks/stats.json", role: "CCNN with shuffled labels and with another trial's baseline." },
+    { path: "src/analysis/refit_null.py", role: "Permutation null that refits the whole pipeline for ratings and trial position." },
+    { path: "scripts/build_release.py", role: "Builds the public code package without DEAP data or ratings." }
   ],
 
   labMissions: {

@@ -1064,6 +1064,22 @@ body.light-theme[data-theme-pair="5"] {
     top: 76px;
   }
 }
+/* The one-row top bar needs about 1480px; below that the menu gets its own row */
+@media (min-width: 861px) and (max-width: 1480px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 20px;
+    gap: 4px 16px;
+  }
+  .desktop-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .studio-lab-pane {
+    top: 116px;
+  }
+}
 @media (max-width: 1023px) {
   .studio-grid {
     display: flex;
