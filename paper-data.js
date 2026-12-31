@@ -5,11 +5,11 @@
 
 window.PAPER_DATA = {
   meta: {
-    title: "Preprocessing and evaluation choices change what can be decoded from DEAP: a causal-preprocessing audit and a trial-fingerprint check",
+    title: "Accuracy gains from baseline subtraction on DEAP depend on trial leakage: a pre-specified test and a trial-fingerprint check",
     previousTitle: "Simulation-Based Multimodal Closed-Loop Emotional Control in 2D Valence-Arousal Space Using Wearable EEG, Autonomic Signals, and Multi-Actuator Model Predictive Control (archived 2026-12-03: archive/main_v1_closed_loop_2026-12-03.tex)",
     author: "Matei-George Sorodoc and Roxana Rusu Both — Technical University of Cluj-Napoca (UTCN), Romania",
     journal: "Elsevier Biomedical Signal Processing and Control (BSPC) — cas-dc template",
-    keywords: ["Affective computing", "EEG", "Baseline correction", "Causal preprocessing", "Cross-validation", "Data leakage", "DEAP"]
+    keywords: ["Affective computing", "EEG", "Emotion recognition", "Baseline correction", "Cross-validation", "Data leakage", "DEAP"]
   },
 
   // 1. Step-by-Step Section & Paragraph Walkthrough of main.tex
@@ -18,46 +18,47 @@ window.PAPER_DATA = {
       id: "sec-v2-abstract",
       badge: "Current manuscript · Abstract",
       lines: "main.tex abstract",
-      title: "Preprocessing and evaluation choices change what can be decoded from DEAP",
+      title: "Accuracy gains from baseline subtraction on DEAP depend on trial leakage",
       paperQuote: "Reported gains should be rechecked with trial-grouped folds.",
       plainEnglish: [
-        "1. Question: before any model sees the data, real-time preprocessing (baseline subtraction, clipping) already decides what information is left. How much does it remove?",
-        "2. Setup: 9 locked preprocessing variants (the original pipeline = our first one, with baseline subtraction and clamping; the minimal pipeline = neither step; codes V00 and V01 in the result files), 4 targets (who the person is, which video, the valence/arousal rating, trial position), DEAP N = 32.",
-        "3. Results: the original pipeline clips 57.43% of GSR samples and lowers the AF3 alpha–valence correlation from r = 0.202 to 0.036. But most of what it removes is person identity and slow drift, which baseline subtraction is meant to remove.",
-        "4. The pre-registered main test (minimal vs. original pipeline on rating error) was NOT confirmed on any montage (Holm p 0.0625–0.2618). This is reported as the main RQ3 result.",
-        "5. RQ4: subtracting the pre-trial baseline lifts valence accuracy from 0.659 to 0.848 when 1 s pieces of a trial are spread over training and test, but not when whole trials are held out (0.572 to 0.536). The model recognises the trial, not the emotion. The gain does not need the trial's own baseline: another trial's baseline, or a random vector, gives most or all of it."
+        "1. Question: many DEAP papers subtract a short resting recording (the baseline) from each trial and report much higher accuracy. Is that extra accuracy about emotion?",
+        "2. Test: run the same models with and without subtraction, and with two ways of making folds. In one, 1 s pieces of the same trial can be in training and test. In the other, a whole trial is on one side only. DEAP, N = 32, plan locked before the results.",
+        "3. Main result: with pieces of a trial on both sides, subtraction lifts valence balanced accuracy from 0.659 to 0.848. With whole trials held out there is no gain (0.572 to 0.536).",
+        "4. Why: after subtraction, one second of EEG is enough to tell which trial it came from (0.981, chance 0.025). Another trial's baseline, or a random vector, gives most or all of the gain.",
+        "5. Without shared trials: subtraction removes who the person is and slow drift, and some rating information too. Leaving it out did not significantly improve the prediction of ratings."
       ],
-      reviewerWhy: "A reviewer checks that the abstract reports the failed pre-registered contrast, not only the one test that passed (Ridge vs. the participant mean with 32 electrodes, Holm p = 0.0365).",
+      reviewerWhy: "The abstract states the main result with numbers, labels the controls post hoc, and keeps the comparison that was not confirmed.",
       citations: ["koelstra2012deap", "sorodoc2026fourtier"],
-      conceptId: "causal-filters",
-      codeRef: "manuscript/main.tex (abstract), results/phase2c/phase2c_macros.tex"
+      conceptId: "deap-data",
+      codeRef: "manuscript/main.tex (abstract), results/phase2d/phase2d_macros.tex"
     },
     {
       id: "sec-v2-intro",
       badge: "Current manuscript · §1",
       lines: "main.tex §1",
-      title: "§1 Positioning: evaluation inflates scores, preprocessing can remove information",
-      paperQuote: "Removal is not automatically a failure: baseline normalization is meant to discard between-participant offsets and slow drift.",
+      title: "§1 The question, and what was known before",
+      paperQuote: "Our prior study fixed the feature set and did not examine baseline subtraction.",
       plainEnglish: [
-        "1. Our earlier IEEE 2026 Four-Tier paper (cited as our own work) showed that leaky evaluation inflates DEAP accuracy. That study kept the features fixed and never tested baseline subtraction. RQ1–RQ3 look at the opposite side: how much information preprocessing removes when training and test share no trial.",
-        "2. Several targets are measured at once so we can tell nuisance information (identity, drift) apart from target information (ratings).",
-        "3. RQ1 = information retention, RQ2 = mechanism (analytic model + planted signals), RQ3 = does it change decoding of ratings? RQ4 = does the gain from baseline subtraction depend on how the cross-validation folds are drawn? RQ4 uses leaky folds on purpose. That leaky folds inflate accuracy was already known; new is that they also account for the gain from subtraction, and why. Closed-loop control is left to a separate study."
+        "1. Yang et al. 2018 report valence accuracy rising from 57.05% to 90.80% with baseline subtraction. Their papers do not say whether pieces of one trial can be in both training and test.",
+        "2. It was already known, also from our own IEEE 2026 paper, that such shared trials inflate accuracy. New here: they also account for the gain from subtraction, and we test why.",
+        "3. RQ1: does the gain depend on the folds? RQ2: is the gain recognition of the trial? RQ3: what does subtraction do when no trial is shared?",
+        "4. The order is by importance. The work behind RQ3 was planned and run first. In drafts up to v5.1 it was RQ1–RQ3, and today's RQ1 and RQ2 were called RQ4."
       ],
-      reviewerWhy: "No text, tables or figures are reused from the Four-Tier paper; scripts/review_checks/overlap_check.py finds 0 shared runs of 12 or more words.",
-      citations: ["sorodoc2026fourtier", "wu2023affective", "zhang2026closed"],
+      reviewerWhy: "The paper says openly that the order of the text is not the order of the work. No text is reused from the first paper: scripts/review_checks/overlap_check.py finds 0 shared runs of 12 or more words.",
+      citations: ["yang2018emotion", "yang2018continuous", "sorodoc2026fourtier", "khan2025role", "lei2025impact"],
       conceptId: "deap-data",
-      codeRef: "manuscript/main.tex §1, manuscript/cover_letter.tex"
+      codeRef: "manuscript/main.tex §1, docs/PAPER_NAMES.md"
     },
     {
       id: "sec-v2-related",
       badge: "Current manuscript · §2",
       lines: "main.tex §2 Related Work",
-      title: "§2 Related work: preprocessing sensitivity, baseline costs, EDA drift, evaluation leakage",
-      paperQuote: "These studies concern event-related averages, not the decodable targets that a causal, trial-level affective pipeline removes.",
+      title: "§2 Related work: baseline costs, preprocessing sensitivity, evaluation leakage",
+      paperQuote: "These studies concern event-related averages, not decoding under different evaluation splits.",
       plainEnglish: [
         "1. Other labs already showed that EEG results change with the preprocessing pipeline (Robbins 2020, 17 EEG studies; Delorme 2023) and proposed 'multiverse' analyses that try every reasonable choice (Steegen 2016; Clayson 2021).",
         "2. Baseline subtraction has known costs: it can lower signal-to-noise (Alday 2019) and skew single-trial spectra (Grandchamp & Delorme 2011). On DEAP it is a popular trick: Yang et al. 2018 report valence accuracy rising from 57.05% to 90.80% with it, but with 10-fold CV over 1 s segments and no stated trial-grouped folds.",
-        "3. GSR has a slow tonic level and fast phasic responses (Posada-Quintero & Chon 2020; Benedek & Kaernbach 2010), so a clamp fitted to a 3 s fixation fails when the level drifts. The median absolute deviation (Leys 2013) is a robust alternative.",
+        "3. (Now in the supplement, Section S2.) GSR has a slow tonic level and fast phasic responses (Posada-Quintero & Chon 2020; Benedek & Kaernbach 2010), so a clamp fitted to a 3 s fixation fails when the level drifts. The median absolute deviation (Leys 2013) is a robust alternative.",
         "4. Leakage is a separate, well-known problem (Kapoor & Narayanan 2023; Brookshire 2024; Li 2020). Identity is very decodable on DEAP (Wilaiprasitporn 2020), so we track identity and trial position as nuisance targets."
       ],
       reviewerWhy: "Every sentence is backed by the cited paper's abstract or a checked page (docs/CLAIMS_EVIDENCE_MATRIX.md §13c). The Yang leakage point is worded as 'not reported', not as an accusation.",
@@ -68,8 +69,128 @@ window.PAPER_DATA = {
     {
       id: "sec-v2-methods",
       badge: "Current manuscript · §3",
-      lines: "main.tex §3.1–§3.5",
-      title: "§3 Nine preprocessing variants, four targets, analytic model, ladder statistics",
+      lines: "main.tex §3.1–§3.7",
+      title: "§3 Two factors crossed: subtraction and folds",
+      paperQuote: "a shuffled-label control in which the valence label of each trial is permuted across trials",
+      plainEnglish: [
+        "1. Baseline treatment: none, subtract the mean features of the 3 s fixation, or subtract the raw signal.",
+        "2. Folds: segment-level (1 s pieces are dealt out at random) or trial-grouped (all 60 pieces of a trial stay together).",
+        "3. For each person: gain from subtraction with segment-level folds minus gain with trial-grouped folds. If subtraction really helped, this difference would be near 0.",
+        "4. Two checks on what the model learned: can it name the trial, and can it still 'predict' labels that were shuffled between trials?",
+        "5. The post hoc controls (another trial's baseline, a random vector) were specified after the main result was known, each before it was run."
+      ],
+      reviewerWhy: "The plan and its hash were locked before any result existed (docs/PHASE_2D_LOCK.md). It was not deposited in a public registry, and the paper says so.",
+      citations: ["yang2018continuous", "wilcoxon1945individual", "aickin1996adjusting", "benjamini1995controlling"],
+      conceptId: "deap-data",
+      codeRef: "configs/phase2d.yaml, src/analysis/interaction.py"
+    },
+    {
+      id: "sec-v2-rq1-split",
+      badge: "Current manuscript · §4.1",
+      lines: "main.tex §4.1, Fig. 1, Table 1",
+      title: "§4.1 RQ1: the gain depends on the split",
+      paperQuote: "The feature filter does not explain the effect.",
+      plainEnglish: [
+        "1. Segment-level folds: subtraction lifts valence balanced accuracy from 0.659 to 0.848 (logistic regression). Trial-grouped folds: 0.572 to 0.536, so no gain.",
+        "2. The difference is positive in all 32 participants, for all three models and both targets.",
+        "3. A filter that looks into the future (zero-phase) and one that does not (causal) give the same picture.",
+        "4. Without subtraction and with whole trials held out, valence stays modestly above chance (0.572). The paper does not say that emotion cannot be decoded."
+      ],
+      reviewerWhy: "All four primary tests stay significant after Holm correction.",
+      citations: ["yang2018emotion", "yang2018continuous"],
+      conceptId: "deap-data",
+      codeRef: "results/phase2d/stats.json, scripts/run_phase2d_interaction.py"
+    },
+    {
+      id: "sec-v2-rq2-trial",
+      badge: "Current manuscript · §4.2",
+      lines: "main.tex §4.2, Fig. 2",
+      title: "§4.2 RQ2: the gain is trial recognition",
+      paperQuote: "Trial identity and shuffled labels indicate that the gain is trial recognition.",
+      plainEnglish: [
+        "1. Fingerprint check: after subtraction, one second of EEG tells which of the 40 trials it came from with balanced accuracy 0.981 (chance 0.025; 0.385 without subtraction).",
+        "2. Shuffled labels: give the labels of the trials to other trials at random and the model still scores 0.837 with subtraction (0.605 without). Only a model that recognises trials can do that."
+      ],
+      reviewerWhy: "Both checks need no change to the model, so other authors can add them. The paper proposes them as a standard check (§5.3).",
+      citations: ["khan2025role", "lei2025impact", "park2026leakage", "ahmed2023novel", "han2022e2ennet"],
+      conceptId: "deap-data",
+      codeRef: "results/phase2d/stats.json, src/analysis/fingerprint.py"
+    },
+    {
+      id: "sec-v2-swap",
+      badge: "Current manuscript · §4.2 controls",
+      lines: "main.tex §3.5 and §4.2, Table 2 (post hoc)",
+      title: "The post hoc controls: the wrong baseline, or a random one, works about as well",
+      paperQuote: "an offset shared by all segments of a trial is therefore enough to produce most or all of the gain under segment-level folds; the baseline need not belong to the trial",
+      plainEnglish: [
+        "1. Idea: if subtraction helps because it corrects a trial with its own resting level, then using the resting level of a different trial should not help.",
+        "2. Result: with segment-level folds the wrong baseline gives 0.858, against 0.848 with the right one and 0.659 with none (valence, logistic regression).",
+        "3. Why: every second of a trial gets the same number subtracted. That number is like a coloured sticker on all sixty pieces. It does not matter whose sticker it is, only that all pieces of the trial share it.",
+        "4. With trial-grouped folds the sticker is useless, because no piece of a test trial was seen in training: 0.521 with the wrong baseline.",
+        "5. Random sticker: replace the baseline by random numbers, one set per trial. Valence with logistic regression still reaches 0.823, and k-nearest neighbours 0.944. Across the four valence and arousal tests this is 83–115% of the original gain, positive in all 32 participants.",
+        "6. The neural network (CCNN) shows the same thing on valence: 0.807 with another trial's baseline, 0.774 with its own and 0.608 with none. With labels shuffled across trials it still scores 0.756 with segment-level folds, and 0.491 with trial-grouped folds."
+      ],
+      reviewerWhy: "These controls were added after the main results were known, so the paper labels them post hoc (deviations PD5 and PD6). Each specification was committed before its run.",
+      citations: [],
+      conceptId: "deap-data",
+      codeRef: "scripts/run_phase2d_control.py, results/phase2d_control/stats.json, results/phase2d_random_offset/stats.json, results/phase2d_ccnn_checks/stats.json, docs/PHASE_2D_DEVIATIONS.md (PD5, PD6)"
+    },
+    {
+      id: "sec-v2-rq3-short",
+      badge: "Current manuscript · §4.3",
+      lines: "main.tex §4.3",
+      title: "§4.3 RQ3: subtraction when no trial is shared",
+      paperQuote: "The primary contrast specified in advance was not confirmed",
+      plainEnglish: [
+        "1. Here each trial is one sample, so no trial can be on both sides.",
+        "2. Subtraction did its job: person identity fell from 0.995–0.999 to 0.552–0.723 and trial position from Spearman 0.533–0.701 to 0.084–0.129 (minimal vs. original pipeline).",
+        "3. It also cost some rating information: the alpha–valence correlation at electrode AF3 fell from 0.202 to 0.036.",
+        "4. But leaving out subtraction and clamping did not significantly improve the prediction of ratings (Holm p = 0.1119, 0.0625 and 0.2618). An effect of the estimated size would often be missed with 32 people, so this is 'not shown', not 'no effect'."
+      ],
+      reviewerWhy: "A null result that was planned in advance stays in the abstract, the results and the conclusion. Only its details moved to the supplement.",
+      citations: ["hoerl1970ridge", "ojala2010permutation"],
+      conceptId: "kalman-p2",
+      codeRef: "results/phase2c/stats.json, manuscript/supplement.tex"
+    },
+    {
+      id: "sec-v2-mechanism",
+      badge: "Current manuscript · §5.1",
+      lines: "main.tex §5.1, Eq. (1)",
+      title: "§5.1 One possible reason for both effects",
+      paperQuote: "The account remains an interpretation.",
+      plainEnglish: [
+        "1. It looks like a contradiction: subtraction hides the position of a trial in the session, but makes single trials easy to recognise.",
+        "2. Think of a kitchen scale. Weighing the empty bowl first removes the bowl (slow drift). But if that first weighing is off by 3 g, every later reading with this bowl is off by the same 3 g.",
+        "3. Drift is in both the resting recording and the video, so subtraction cancels it. The error of the short resting recording is only in the baseline, so subtraction adds it, with the same value in every second of the trial.",
+        "4. Whole trials held out: the shared error is only noise. Pieces of the trial in training: the shared error is a name tag."
+      ],
+      reviewerWhy: "The paper calls this an interpretation: the two analyses use different features, the baseline error was not measured for the features of RQ1 and RQ2, and real differences between resting periods would act in the same way.",
+      citations: [],
+      conceptId: "causal-filters",
+      codeRef: "manuscript/main.tex §5.1"
+    },
+    {
+      id: "sec-v2-discussion",
+      badge: "Current manuscript · §5.2–§6",
+      lines: "main.tex §5.2–§5.4 and §6",
+      title: "§5–§6 Scope, a check for other studies, limitations",
+      paperQuote: "A flagged headline accuracy cannot be read as label information.",
+      plainEnglish: [
+        "1. Scope: one dataset, models trained per person, a re-implementation of the Yang network. The paper makes no claim about the code of Yang et al.",
+        "2. One paper disagrees: Han et al. describe whole-trial folds and still report 96.25% for valence. We cannot explain this from their text, and the paper says so.",
+        "3. Check for other studies: rerun the evaluation with shuffled labels and with trial identity as the target. If shuffled labels score clearly above 0.5, the accuracy is not about emotion.",
+        "4. Limits: 32 people, one rating per 60 s trial, controls added post hoc, a small survey without a second coder."
+      ],
+      reviewerWhy: "Naming a study that disagrees, and the limits of the own test, is what a BSPC reviewer looks for.",
+      citations: ["han2022e2ennet", "khan2025role", "varoquaux2018cross"],
+      conceptId: "deap-data",
+      codeRef: "src/analysis/fingerprint.py, docs/PHASE_2D_SURVEY.md"
+    },
+    {
+      id: "sec-v2-supp-methods",
+      badge: "Supplement · S2–S5",
+      lines: "supplement.tex S2–S5",
+      title: "S2–S5 Nine preprocessing variants, four targets, analytic model, ladder statistics",
       paperQuote: "Refitting matters here: without any signal, Ridge predicts roughly the training-fold mean, which is anti-correlated with the held-out values, so the expected correlation is negative rather than zero",
       plainEnglish: [
         "1. Variants change three knobs: EEG baseline (2 s, 3 s mean, none), clamping (±5 SD of the fixation, none, running MAD over 30 s), EEG window (2 s or 4 s). The original pipeline reproduces the Phase 1 features byte-for-byte.",
@@ -84,10 +205,10 @@ window.PAPER_DATA = {
       codeRef: "src/features/variants.py, src/analysis/info_audit.py, configs/phase2c.yaml"
     },
     {
-      id: "sec-v2-rq1",
-      badge: "Current manuscript · §4.1",
-      lines: "main.tex §4.1, Fig. 1–2",
-      title: "§4.1 RQ1: what each variant keeps",
+      id: "sec-v2-supp-retention",
+      badge: "Supplement · S6",
+      lines: "supplement.tex S6, Fig. S1–S2",
+      title: "S6 What each variant keeps",
       paperQuote: "these differences show that the original pipeline works as intended on nuisance variance, not that it hides target information",
       plainEnglish: [
         "1. Person identity: balanced accuracy 0.995–0.999 with the minimal vs. 0.552–0.723 with the original pipeline. Trial position: Spearman 0.533–0.701 vs. 0.084–0.129.",
@@ -101,97 +222,37 @@ window.PAPER_DATA = {
       codeRef: "results/phase2c/audit/primary_v00_v01.json, results/phase2c/audit/refit_null.json, src/analysis/refit_null.py, data/processed/phase2c/V*/manifest.json"
     },
     {
-      id: "sec-v2-rq2",
-      badge: "Current manuscript · §4.2",
-      lines: "main.tex §4.2, Fig. 3",
-      title: "§4.2 RQ2: analytic prediction and planted signals",
+      id: "sec-v2-supp-planted",
+      badge: "Supplement · S7",
+      lines: "supplement.tex S7, Fig. S3",
+      title: "S7 Analytic prediction and planted signals",
       paperQuote: "The fourth does not: at ρ = 1 the variants with subtraction still recover r = 0.111–0.166, where the additive model predicts zero, consistent with the non-linear injection.",
       plainEnglish: [
         "1. Noise alone (σu² = 0.2817, σe² = 0.0900) predicts AF3 r falling from 0.202 to 0.101; the observed value is 0.036, so the measured noise does not explain the whole drop.",
         "2. Planted signals: without subtraction recovery is 0.988 for every ρ; with 2 s subtraction it falls from 0.928 (ρ = 0) to 0.710 (ρ = 0.5) and 0.126 (ρ = 1).",
         "3. Three ordinal predictions of the model hold; the fourth, zero recovery at ρ = 1, fails. This check is post hoc (deviation D2)."
       ],
-      reviewerWhy: "Planted signals with known truth test the method directly; reporting the failed P4 prediction keeps the mechanism claim honest.",
+      reviewerWhy: "Planted signals with known truth test the method directly; reporting the failed prediction keeps the mechanism claim honest.",
       citations: [],
       conceptId: "anti-inverse-crime",
       codeRef: "results/phase2c/planted.json, results/phase2c/prediction_check.json, docs/PHASE_2C_DEVIATIONS.md (D2)"
     },
     {
-      id: "sec-v2-rq3",
-      badge: "Current manuscript · §4.3",
-      lines: "main.tex §4.3, Table 3, Fig. 4",
-      title: "§4.3 RQ3: the pre-registered contrast was not confirmed",
+      id: "sec-v2-supp-ladder",
+      badge: "Supplement · S8–S10",
+      lines: "supplement.tex S8–S10, Table S3, Fig. S4",
+      title: "S8 The pre-registered contrast was not confirmed",
       paperQuote: "The primary contrast specified in advance was not confirmed.",
       plainEnglish: [
         "1. Minimal vs. original pipeline (Ridge): not significant on any montage after Holm (p = 0.1119, 0.0625, 0.2618). The estimates all favour the minimal pipeline, and an effect of that size would often be missed with 32 people, so this is 'not shown', not 'no effect'.",
         "2. Ridge on the minimal pipeline vs. the participant mean: significant only with 32 electrodes (HL = −0.0197, Holm p = 0.0365); not with 6 or 4.",
-        "3. Under chronological holdout (Protocol A) 0 of 6 tests are significant.",
+        "3. Under chronological holdout (first trials for training, later ones for testing) 0 of 6 tests are significant.",
         "4. Confirmation on 8 held-out subjects: the best exploratory variant (minimal, 4 s window) differs from the minimal pipeline by −0.0015 to +0.0006, and every CI includes 0. The Kalman observer never beats pooled Ridge."
       ],
-      reviewerWhy: "Table 2 shows the Protocol A Holm p next to each primary test, so a reader sees at once that the only significant gain does not survive chronological holdout.",
+      reviewerWhy: "Table S3 shows the chronological-holdout Holm p next to each primary test, so a reader sees at once that the only significant gain does not survive chronological holdout.",
       citations: ["wilcoxon1945individual", "aickin1996adjusting"],
       conceptId: "kalman-p2",
       codeRef: "results/phase2c/stats.json, results/phase2c/tables.tex"
-    },
-    {
-      id: "sec-v2-rq4",
-      badge: "Current manuscript · §4.4",
-      lines: "main.tex §3.6 and §4.4, Fig. 5–6",
-      title: "§4.4 RQ4: the baseline-subtraction gain depends on the split",
-      paperQuote: "Trial identity and shuffled labels indicate that the gain is trial recognition.",
-      plainEnglish: [
-        "1. Each 60 s trial is cut into sixty 1 s pieces. With segment-level folds, pieces of the same trial are in training and test. With trial-grouped folds, a whole trial is on one side only.",
-        "2. Segment-level folds: subtraction lifts valence balanced accuracy from 0.659 to 0.848 (logistic regression). Trial-grouped folds: 0.572 to 0.536, so no gain. This pattern held in all 32 participants for all three models.",
-        "3. Fingerprint check: after subtraction, one second of EEG tells which of the 40 trials it came from with balanced accuracy 0.981 (chance 0.025; 0.385 without subtraction).",
-        "4. Shuffled labels: hand the labels of the trials to other trials at random and the model still scores 0.837 with subtraction (0.605 without). Only a model that recognises trials can do that."
-      ],
-      reviewerWhy: "All four primary tests were locked before any RQ4 result existed (docs/PHASE_2D_LOCK.md) and stay significant after Holm correction. The paper does not claim that valence is undecodable: trial-grouped accuracy without subtraction is modestly above chance.",
-      citations: [
-        "yang2018emotion",
-        "yang2018continuous",
-        "khan2025role",
-        "lei2025impact",
-        "park2026leakage",
-        "ahmed2023novel",
-        "han2022e2ennet"
-      ],
-      conceptId: "deap-data",
-      codeRef: "results/phase2d/stats.json, scripts/run_phase2d_interaction.py, configs/phase2d.yaml"
-    },
-    {
-      id: "sec-v2-swap",
-      badge: "Current manuscript · §4.4 control",
-      lines: "main.tex §3.6 and §4.4 (post hoc)",
-      title: "The post hoc controls: the wrong baseline, or a random one, works about as well",
-      paperQuote: "an offset shared by all segments of a trial is therefore enough to produce most or all of the gain under segment-level folds; the baseline need not belong to the trial",
-      plainEnglish: [
-        "1. Idea: if subtraction helps because it corrects a trial with its own resting level, then using the resting level of a different trial should not help.",
-        "2. Result: with segment-level folds the wrong baseline gives 0.858, against 0.848 with the right one and 0.659 with none (valence, logistic regression).",
-        "3. Why: every second of a trial gets the same number subtracted. That number is like a coloured sticker on all sixty pieces. It does not matter whose sticker it is, only that all pieces of the trial share it.",
-        "4. With trial-grouped folds the sticker is useless, because no piece of a test trial was seen in training: 0.521 with the wrong baseline.",
-        "5. Random sticker: replace the baseline by random numbers, one set per trial. Valence with logistic regression still reaches 0.823, and k-nearest neighbours 0.944. Across the four valence and arousal tests this is 83–115% of the original gain, positive in all 32 participants.",
-        "6. The neural network (CCNN) shows the same thing on valence: 0.807 with another trial's baseline, 0.774 with its own and 0.608 with none. With labels shuffled across trials it still scores 0.756 with segment-level folds, and 0.491 with trial-grouped folds."
-      ],
-      reviewerWhy: "These controls were added after the RQ4 results were known, so the paper labels them post hoc (deviations PD5 and PD6). Each specification was committed before its run.",
-      citations: [],
-      conceptId: "deap-data",
-      codeRef: "scripts/run_phase2d_control.py, results/phase2d_control/stats.json, results/phase2d_random_offset/stats.json, results/phase2d_ccnn_checks/stats.json, docs/PHASE_2D_DEVIATIONS.md (PD5, PD6)"
-    },
-    {
-      id: "sec-v2-discussion",
-      badge: "Current manuscript · §5",
-      lines: "main.tex §5",
-      title: "§5 What the audit supports, what it does not, limitations",
-      paperQuote: "The audit does not show that removing baseline subtraction and clamping recovers usable valence or arousal information.",
-      plainEnglish: [
-        "1. Supported: fixation-based clamping is a poor default for drifting GSR; 2 s baseline subtraction removes a known EEG–valence association; persistence of the state into the fixation makes subtraction remove signal.",
-        "2. Not supported: that the minimal pipeline gives a usable emotion estimate. Under random CV, slow drift can help interpolation; under chronological holdout the gain disappears.",
-        "3. Limitations: one dataset, one rating per trial, σu² is a lower bound, the planted check is ordinal and post hoc, and Fig. 1 uses the 24 exploration subjects."
-      ],
-      reviewerWhy: "Separating supported from unsupported claims is what a BSPC reviewer looks for after a null primary result.",
-      citations: [],
-      conceptId: "causal-filters",
-      codeRef: "manuscript/main.tex §5, docs/PHASE_2C_AUDIT_REPORT.md"
     },
     {
       id: "sec-abstract",
@@ -685,16 +746,16 @@ window.PAPER_DATA = {
 
   defenseQA: [
     {
-      q: "RQ4. 'If baseline subtraction raises accuracy this much, why do you say it does not help?'",
+      q: "RQ1. 'If baseline subtraction raises accuracy this much, why do you say it does not help?'",
       shortHook: "The gain exists only when pieces of the same trial are in training and test",
       answer: "With segment-level folds, valence balanced accuracy rises from 0.659 to 0.848. When whole trials are held out it goes from 0.572 to 0.536. A different trial's baseline gives the full gain (0.858) and a random vector gives most of it (0.823), so the gain does not need the trial's own baseline. Subtraction gives all pieces of a trial a shared offset, and the model uses it to recognise the trial and recall its label.",
-      evidence: "main.tex §4.4; results/phase2d/stats.json; results/phase2d_control/stats.json; results/phase2d_random_offset/stats.json"
+      evidence: "main.tex §4.1, §4.2; results/phase2d/stats.json; results/phase2d_control/stats.json; results/phase2d_random_offset/stats.json"
     },
     {
-      q: "RQ1. 'Your initial pipeline gives negative correlations with the ratings. Does it contain no emotion information?'",
+      q: "RQ3. 'Your initial pipeline gives negative correlations with the ratings. Does it contain no emotion information?'",
       shortHook: "Chance is not zero here: the refitted null sits near r = −0.19",
       answer: "No. In cross-validation on 40 trials, a model without signal predicts roughly the mean of the training trials, and that mean moves away from the held-out ratings. Refitting the pipeline on 1,000 shuffled rating orders gives a null mean of about −0.19. The original pipeline scores −0.065 to −0.097, above that null on all three montages (p = 0.001). The minimal pipeline scores 0.085 to 0.174. So the original pipeline keeps less rating information than the minimal one, not none. A first version used fixed predictions with a null around zero and reached the wrong conclusion; the deviation log records the correction.",
-      evidence: "main.tex §3.3, §4.1; results/phase2c/audit/refit_null.json; docs/PHASE_2C_DEVIATIONS.md (D5)"
+      evidence: "supplement.tex S3, S6; results/phase2c/audit/refit_null.json; docs/PHASE_2C_DEVIATIONS.md (D5)"
     },
     {
       q: "1. 'DEAP was recorded while people passively watched music videos (open-loop). How can you use DEAP to benchmark a closed-loop controller?'",
@@ -798,7 +859,7 @@ window.PAPER_DATA = {
       sampleSize: "DEAP, 32 subjects",
       proved: "Our own prior paper: splitting short windows of the same trial between training and test sets inflates DEAP emotion classification scores.",
       limitation: "Covers evaluation leakage only, not preprocessing choices.",
-      howWeUseIt: "Cited in §1 as the authors' prior work; the current paper studies the complementary question (what preprocessing removes). No text, tables or figures are reused."
+      howWeUseIt: "Cited in §1 and §5.2 as the authors' prior work. That paper changed only the split and kept the features fixed; the current paper crosses the split with baseline subtraction and tests why the gain appears. No text, tables or figures are reused."
     },
     {
       key: "ojala2010permutation",
@@ -811,7 +872,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Describes permutation tests for studying classifier performance.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §3.3: the 1,000-permutation label-shuffle nulls."
+      howWeUseIt: "Cited in §3.6 and Supplement S3: the 1,000-permutation label-shuffle nulls."
     },
     {
       key: "grandchamp2011single",
@@ -850,7 +911,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "With small samples, cross-validated estimates have wide error bars.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §5.6: why we report confidence intervals and the minimum detectable effect."
+      howWeUseIt: "Cited in §5.4: why we report confidence intervals and the minimum detectable effect."
     },
     {
       key: "alday2019how",
@@ -876,7 +937,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "The slow tonic level and the fast phasic responses of electrodermal activity carry different information.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §2: background for the GSR clamping result."
+      howWeUseIt: "Cited in Supplement S2: background for the GSR clamping result."
     },
     {
       key: "robbins2020how",
@@ -980,7 +1041,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Reviewed 101 DEAP studies; most contain methodological errors, including leakage from segmentation. Also warns that baseline correction can leak information if applied before the split.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §2 and §5.3: same direction as our split effect."
+      howWeUseIt: "Cited in §1, §2 and §5.2: same direction as our split effect."
     },
     {
       key: "lei2025impact",
@@ -993,7 +1054,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Trial-wise leakage (the same trial segmented across training and test) inflates deep-model accuracy; valence accuracy rises by at least 35.71% (p. 1).",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §2 and §5.3: same direction as our split effect."
+      howWeUseIt: "Cited in §1, §2 and §5.2: same direction as our split effect."
     },
     {
       key: "kukhilava2025evaluation",
@@ -1084,7 +1145,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Introduces the false discovery rate and the step-up procedure that controls it.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §3.3 and §3.6: correction for the exploratory and secondary test families."
+      howWeUseIt: "Cited in §3.4 and Supplement S3: correction for the exploratory and secondary test families."
     },
     {
       key: "kriegeskorte2009circular",
@@ -1097,7 +1158,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Selecting and evaluating on the same data is circular analysis.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §3.3: why 8 participants are reserved for one confirmation run."
+      howWeUseIt: "Cited in Supplement S3: why 8 participants are reserved for one confirmation run."
     },
     {
       key: "benedek2010continuous",
@@ -1110,7 +1171,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Deconvolution separates tonic and phasic electrodermal activity continuously.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §2: background for the GSR clamping result."
+      howWeUseIt: "Cited in Supplement S2: background for the GSR clamping result."
     },
     {
       key: "leys2013detecting",
@@ -1123,7 +1184,7 @@ window.PAPER_DATA = {
       sampleSize: "Not extracted",
       proved: "Recommends the median absolute deviation over mean ± SD for outlier detection, because mean and SD are themselves sensitive to outliers.",
       limitation: "Not extracted; only the statement above is used.",
-      howWeUseIt: "Cited in §2 and §3.2: basis of the running-MAD guard."
+      howWeUseIt: "Cited in Supplement S2: basis of the running-MAD guard."
     },
     {
       key: "yang2018emotion",
@@ -1136,7 +1197,7 @@ window.PAPER_DATA = {
       sampleSize: "DEAP, 32 subjects",
       proved: "On DEAP, the mean of the 3 s pre-trial baseline is subtracted from each 1 s segment (p. 2, Eq. 2). Table II (p. 6) reports mean accuracy without vs with this step: valence 57.05±7.10 vs 90.80±3.08, arousal 61.78±9.61 vs 91.03±2.99. Evaluation: 2400 segments per subject, 10-fold cross-validation (p. 6).",
       limitation: "To be completed after a full read.",
-      howWeUseIt: "Cited in §2, §3.6 and §5.3: the raw-signal baseline subtraction (arm A2). The paper does not state the fold unit."
+      howWeUseIt: "Cited in §1, §3.2 and §5.2: the raw-signal baseline subtraction. The paper does not state the fold unit."
     },
     {
       key: "yang2018continuous",
@@ -1149,7 +1210,7 @@ window.PAPER_DATA = {
       sampleSize: "DEAP, 32 subjects",
       proved: "The mean DE feature of three 1 s baseline segments is subtracted from each experimental segment (p. 4, Eq. 4). Case 1 (baseline discarded) is compared with Case 2 (baseline used) (p. 8). 10-fold cross-validation (p. 7).",
       limitation: "To be completed after a full read.",
-      howWeUseIt: "Cited in §2, §3.6 and §5.3: the feature-level baseline subtraction, the feature definition and the CCNN we re-implement. The paper does not state the fold unit."
+      howWeUseIt: "Cited in §1, §3.2, §3.3 and §5.2: the feature-level baseline subtraction, the feature definition and the CCNN we re-implement. The paper does not state the fold unit."
     },
     {
       key: "wu2023affective",
@@ -1162,7 +1223,7 @@ window.PAPER_DATA = {
       sampleSize: "Comprehensive IEEE tutorial",
       proved: "Reviews the full aBCI pipeline (signal acquisition, feature extraction, cross-session non-stationarity, and temporal correlation leakage in block splits).",
       limitation: "Focuses primarily on open-loop decoding rather than multi-actuator feedback control.",
-      howWeUseIt: "Cited in §1 (main.tex L51, L61) for aBCI decoding progress and cross-session EEG non-stationarity/drift."
+      howWeUseIt: "Cited in Supplement S1 (and in the archived first version, §1) for aBCI decoding progress and cross-session EEG non-stationarity/drift."
     },
     {
       key: "koelstra2012deap",
@@ -1214,7 +1275,7 @@ window.PAPER_DATA = {
       sampleSize: "Comprehensive mental-health BCI review",
       proved: "Contrasts open-loop recognition with closed-loop EEG interventions; flags small sample sizes (N=5–10) and cross-session EEG non-stationarity.",
       limitation: "Review paper; notes lack of standardized multi-actuator control benchmarks.",
-      howWeUseIt: "Cited in §1 (main.tex L51, L61) to motivate closing the loop and addressing small-N pilots and signal drift."
+      howWeUseIt: "Cited in Supplement S1 (and in the archived first version, §1) to motivate closing the loop and addressing small-N pilots and signal drift."
     },
     {
       key: "sayal2025music",
@@ -1526,7 +1587,7 @@ window.PAPER_DATA = {
       sampleSize: "Methods paper (no participants)",
       proved: "Introduces ridge regression: biased least-squares estimation that stabilises nonorthogonal (collinear) problems.",
       limitation: "The penalty must be tuned; we select it by inner cross-validation on training trials.",
-      howWeUseIt: "Cited in §2.4 for Stage-1 initialisation and as the static Ridge baseline that the Kalman observers did not beat."
+      howWeUseIt: "Cited in §3.6 and Supplement S3; in the archived first version (§2.4) for Stage-1 initialisation and as the static Ridge baseline that the Kalman observers did not beat."
     },
     {
       key: "wilcoxon1945individual",
@@ -1539,7 +1600,7 @@ window.PAPER_DATA = {
       sampleSize: "Methods paper (worked examples)",
       proved: "Uses rank sums instead of raw values to judge the significance of differences, including paired comparisons.",
       limitation: "Tests location shifts only; we pair it with Cliff's δ for effect size.",
-      howWeUseIt: "Cited in §2.5 for the paired Wilcoxon signed-rank tests across N = 32 participants."
+      howWeUseIt: "Cited in §3.4 and Supplement S5 (archived first version: §2.5) for the paired Wilcoxon signed-rank tests across N = 32 participants."
     },
     {
       key: "cliff1993dominance",
@@ -1565,7 +1626,7 @@ window.PAPER_DATA = {
       sampleSize: "Methods brief (worked example with 5 animals per group)",
       proved: "Shows Holm's step-down procedure is uniformly more powerful than Bonferroni and gives Holm-adjusted P values: the smallest overall significance level at which each hypothesis is rejected.",
       limitation: "Secondary source for Holm (1979), which could not be obtained; it cites Holm (1979) as its reference 1.",
-      howWeUseIt: "Cited in §2.5 for the Holm-adjusted p-values (p_Holm) reported for every comparison family."
+      howWeUseIt: "Cited in §3.4 and Supplement S5 (archived first version: §2.5) for the Holm-adjusted p-values (p_Holm) reported for every comparison family."
     },
     {
       key: "ahmed2023novel",
@@ -1604,7 +1665,7 @@ window.PAPER_DATA = {
       sampleSize: "DEAP",
       proved: "Describes a five-fold split over whole trials (32 training, 8 test) with baseline subtraction and reports 96.25% valence accuracy (pp. 3, 6).",
       limitation: "We cannot explain the difference from our result from the text, and we did not re-run the model.",
-      howWeUseIt: "Cited in §5.3: the surveyed study that conflicts with our result."
+      howWeUseIt: "Cited in §5.2: the surveyed study that conflicts with our result."
     }
   ]
 };

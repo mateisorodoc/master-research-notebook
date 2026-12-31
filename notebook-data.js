@@ -9,8 +9,8 @@ window.NOTEBOOK_DATA = {
   meta: {
     title: "2D Affective Control — Zero-to-Hero Learning Platform",
     lastUpdated: "2026-12-31",
-    currentPhase: "Manuscript v5.1 (2026-12-31): RQ1–RQ4 complete and revised after a second review, plus post hoc controls; v5 replaces all codes (V00, A1, T-SAM …) by plain names and redraws Figs. 1–4, with no result changed; v5.1 states in the introduction what RQ4 adds to the authors' earlier leakage paper. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, supervisor review, repository DOI. Closed-loop control is a separate paper.",
-    testsPassed: "293 / 293 passed (full suite, 42 files, 2026-12-31)",
+    currentPhase: "Manuscript v6 (2026-12-31): the paper now leads with the evaluation split (RQ1, RQ2; called RQ4 up to v5.1). The earlier RQ1–RQ3 are RQ3, one page in the paper and in full in a supplement; no result changed. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, approval of the new title, repository DOI. Closed-loop control is a separate paper.",
+    testsPassed: "301 / 301 passed (full suite, 43 files, 2026-12-31)",
     totalWindows: "153,600 valid control steps (1,280 trials × 120 steps @ Δt = 0.5 s)",
     causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)",
     phase2cHighlight: "AF3 alpha-valence r=0.202 (p=1.19e-6) with the minimal pipeline vs r=0.036 (p=0.186) with the original pipeline, which clips 57.43% of GSR. The pre-registered rating contrast between the two pipelines is NOT significant on any montage (Holm p 0.0625-0.2618). Ridge on the minimal pipeline beats the participant mean only with 32 electrodes under random 5-fold CV (HL=-0.0197, Holm p=0.0365) and in 0/6 tests under chronological holdout. Most of what the original pipeline removes is participant identity and slow drift."
@@ -962,7 +962,7 @@ window.NOTEBOOK_DATA = {
     },
     {
       phase: "Phase 2d",
-      title: "RQ4: Baseline Subtraction × Evaluation Split, and the Trial Fingerprint",
+      title: "RQ1 and RQ2 (former RQ4): Baseline Subtraction × Evaluation Split, and the Trial Fingerprint",
       status: "DONE",
       summary: "Locked experiment on 32 participants × 308 cells. All four primary interaction tests are significant after Holm correction and positive in every participant. With segment-level folds and subtraction, a 1 s segment identifies its trial at 0.981 (chance 0.025). Post hoc controls: another trial's baseline gives 0.858, a random vector 0.823, the own baseline 0.848, none 0.659 (valence, logistic regression). The CCNN agrees: another trial's baseline 0.807, own 0.774, none 0.608, shuffled labels 0.756.",
       deliverables: [
@@ -970,7 +970,7 @@ window.NOTEBOOK_DATA = {
         "scripts/run_phase2d_interaction.py, run_phase2d_control.py, compute_phase2d_stats.py; src/analysis/interaction.py.",
         "results/phase2d/, results/phase2d_control/, results/phase2d_random_offset/ and results/phase2d_ccnn_checks/ (cells, statistics, figures, tables, macros).",
         "Survey of DEAP baseline-subtraction papers: docs/PHASE_2D_SURVEY.md, results/phase2d/survey.csv.",
-        "manuscript/main.tex and manuscript/ResearchDraft_v5.1.pdf; scripts/build_submission.py and scripts/build_release.py."
+        "manuscript/main.tex, manuscript/supplement.tex and manuscript/ResearchDraft_v6.pdf with ResearchDraft_v6_Supplement.pdf; scripts/build_submission.py and scripts/build_release.py."
       ]
     },
     {
@@ -1038,12 +1038,13 @@ window.NOTEBOOK_DATA = {
     { term: "Trial Fingerprint", cat: "Statistics", concept: "deap-data", def: "A pattern shared by all pieces of a trial that lets a model recognise the trial and recall its label without reading emotion." },
     { term: "Shuffled-Label Control", cat: "Statistics", concept: "deap-data", def: "Give every trial a random label. If the model still scores well, it is recognising trials, not learning emotion." },
     { term: "Swapped-Baseline Control", cat: "Statistics", concept: "deap-data", def: "Subtract the resting level of a different trial. If the accuracy gain stays, the gain did not come from correcting the trial." },
-    { term: "Differential Entropy (DE)", cat: "Signal Processing", concept: "deap-data", def: "A feature that summarises how much a band-filtered signal varies; for a Gaussian signal it is the log of the variance plus a constant. RQ4 uses 4 bands × 32 channels." },
+    { term: "Differential Entropy (DE)", cat: "Signal Processing", concept: "deap-data", def: "A feature that summarises how much a band-filtered signal varies; for a Gaussian signal it is the log of the variance plus a constant. RQ1 and RQ2 use 4 bands × 32 channels." },
     { term: "Post Hoc", cat: "Statistics", concept: "deap-data", def: "Decided after seeing results. Such an analysis can explain a finding, but it must be labelled, because it was not planned in advance." }
   ],
 
   codebaseMap: [
     { path: "manuscript/main.tex", role: "Single source of truth for the Elsevier BSPC manuscript." },
+    { path: "manuscript/supplement.tex", role: "Supplementary Material: the audit behind RQ3 in full (methods, all tests, Figs. S1–S4)." },
     { path: "manuscript/references.bib", role: "71 BibTeX entries: works cited in the paper, plus surveyed and background papers." },
     { path: "AGENTS.md", role: "Unbreakable research rules (Rules 1–8 including Notebook Sync)." },
     { path: "docs/CLAIMS_EVIDENCE_MATRIX.md", role: "Maps every claim & number to primary PDFs or script outputs." },
@@ -1075,9 +1076,9 @@ window.NOTEBOOK_DATA = {
     { path: "results/phase1_audit_metrics.json", role: "Verified group delays, latencies, and causality leak measurements." },
     { path: "results/phase1_extraction_summary.json", role: "Full-cohort archive sizes and window counts (153,600/montage)." },
     { path: "tests/", role: "Deterministic unit tests." },
-    { path: "src/analysis/interaction.py", role: "RQ4: 1 s segments, baseline subtraction, segment-level vs trial-grouped folds." },
+    { path: "src/analysis/interaction.py", role: "RQ1 and RQ2: 1 s segments, baseline subtraction, segment-level vs trial-grouped folds." },
     { path: "scripts/run_phase2d_control.py", role: "Post hoc control: subtract the baseline of a different trial." },
-    { path: "results/phase2d/stats.json", role: "RQ4 statistics: interaction contrasts, trial identity, shuffled labels." },
+    { path: "results/phase2d/stats.json", role: "RQ1 and RQ2 statistics: interaction contrasts, trial identity, shuffled labels." },
     { path: "results/phase2d_control/stats.json", role: "Swapped-baseline statistics." },
     { path: "results/phase2d_random_offset/stats.json", role: "Random-vector control statistics." },
     { path: "results/phase2d_ccnn_checks/stats.json", role: "CCNN with shuffled labels and with another trial's baseline." },
