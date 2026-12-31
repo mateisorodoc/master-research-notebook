@@ -39,9 +39,9 @@ window.PAPER_DATA = {
       title: "§1 Positioning: evaluation inflates scores, preprocessing can remove information",
       paperQuote: "Removal is not automatically a failure: baseline normalization is meant to discard between-participant offsets and slow drift.",
       plainEnglish: [
-        "1. Our earlier IEEE 2026 Four-Tier paper (cited as our own work) showed that leaky evaluation inflates DEAP accuracy. This paper looks at the opposite side: preprocessing that removes information.",
+        "1. Our earlier IEEE 2026 Four-Tier paper (cited as our own work) showed that leaky evaluation inflates DEAP accuracy. That study kept the features fixed and never tested baseline subtraction. RQ1–RQ3 look at the opposite side: how much information preprocessing removes when training and test share no trial.",
         "2. Several targets are measured at once so we can tell nuisance information (identity, drift) apart from target information (ratings).",
-        "3. RQ1 = information retention, RQ2 = mechanism (analytic model + planted signals), RQ3 = does it change decoding of ratings? RQ4 = does the gain from baseline subtraction depend on how the cross-validation folds are drawn? Closed-loop control is left to a separate study."
+        "3. RQ1 = information retention, RQ2 = mechanism (analytic model + planted signals), RQ3 = does it change decoding of ratings? RQ4 = does the gain from baseline subtraction depend on how the cross-validation folds are drawn? RQ4 uses leaky folds on purpose. That leaky folds inflate accuracy was already known; new is that they also account for the gain from subtraction, and why. Closed-loop control is left to a separate study."
       ],
       reviewerWhy: "No text, tables or figures are reused from the Four-Tier paper; scripts/review_checks/overlap_check.py finds 0 shared runs of 12 or more words.",
       citations: ["sorodoc2026fourtier", "wu2023affective", "zhang2026closed"],

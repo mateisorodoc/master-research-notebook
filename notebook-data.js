@@ -9,7 +9,7 @@ window.NOTEBOOK_DATA = {
   meta: {
     title: "2D Affective Control — Zero-to-Hero Learning Platform",
     lastUpdated: "2026-12-31",
-    currentPhase: "Manuscript v5 (2026-12-31): RQ1–RQ4 complete and revised after a second review, plus post hoc controls; v5 replaces all codes (V00, A1, T-SAM …) by plain names and redraws Figs. 1–4, with no result changed. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, supervisor review, repository DOI. Closed-loop control is a separate paper.",
+    currentPhase: "Manuscript v5.1 (2026-12-31): RQ1–RQ4 complete and revised after a second review, plus post hoc controls; v5 replaces all codes (V00, A1, T-SAM …) by plain names and redraws Figs. 1–4, with no result changed; v5.1 states in the introduction what RQ4 adds to the authors' earlier leakage paper. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, supervisor review, repository DOI. Closed-loop control is a separate paper.",
     testsPassed: "293 / 293 passed (full suite, 42 files, 2026-12-31)",
     totalWindows: "153,600 valid control steps (1,280 trials × 120 steps @ Δt = 0.5 s)",
     causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)",
@@ -970,7 +970,7 @@ window.NOTEBOOK_DATA = {
         "scripts/run_phase2d_interaction.py, run_phase2d_control.py, compute_phase2d_stats.py; src/analysis/interaction.py.",
         "results/phase2d/, results/phase2d_control/, results/phase2d_random_offset/ and results/phase2d_ccnn_checks/ (cells, statistics, figures, tables, macros).",
         "Survey of DEAP baseline-subtraction papers: docs/PHASE_2D_SURVEY.md, results/phase2d/survey.csv.",
-        "manuscript/main.tex and manuscript/ResearchDraft_v5.pdf; scripts/build_submission.py and scripts/build_release.py."
+        "manuscript/main.tex and manuscript/ResearchDraft_v5.1.pdf; scripts/build_submission.py and scripts/build_release.py."
       ]
     },
     {
