@@ -22,12 +22,12 @@ window.PAPER_DATA = {
       paperQuote: "Reported gains should be rechecked with trial-grouped folds.",
       plainEnglish: [
         "1. Question: before any model sees the data, real-time preprocessing (baseline subtraction, clipping) already decides what information is left. How much does it remove?",
-        "2. Setup: 9 locked preprocessing variants (V00 = our initial pipeline, V01 = no baseline subtraction and no clipping), 4 targets (who the person is, which video, the valence/arousal rating, trial position), DEAP N = 32.",
-        "3. Results: V00 clips 57.43% of GSR samples and lowers the AF3 alpha–valence correlation from r = 0.202 to 0.036. But most of what V00 removes is person identity and slow drift, which baseline subtraction is meant to remove.",
-        "4. The pre-registered main test (V01 vs. V00 on rating error) was NOT confirmed on any montage (Holm p 0.0625–0.2618). This is reported as the main RQ3 result.",
+        "2. Setup: 9 locked preprocessing variants (the original pipeline = our first one, with baseline subtraction and clamping; the minimal pipeline = neither step; codes V00 and V01 in the result files), 4 targets (who the person is, which video, the valence/arousal rating, trial position), DEAP N = 32.",
+        "3. Results: the original pipeline clips 57.43% of GSR samples and lowers the AF3 alpha–valence correlation from r = 0.202 to 0.036. But most of what it removes is person identity and slow drift, which baseline subtraction is meant to remove.",
+        "4. The pre-registered main test (minimal vs. original pipeline on rating error) was NOT confirmed on any montage (Holm p 0.0625–0.2618). This is reported as the main RQ3 result.",
         "5. RQ4: subtracting the pre-trial baseline lifts valence accuracy from 0.659 to 0.848 when 1 s pieces of a trial are spread over training and test, but not when whole trials are held out (0.572 to 0.536). The model recognises the trial, not the emotion. The gain does not need the trial's own baseline: another trial's baseline, or a random vector, gives most or all of it."
       ],
-      reviewerWhy: "A reviewer checks that the abstract reports the failed pre-registered contrast, not only the one test that passed (full_32 Ridge vs. subject mean, Holm p = 0.0365).",
+      reviewerWhy: "A reviewer checks that the abstract reports the failed pre-registered contrast, not only the one test that passed (Ridge vs. the participant mean with 32 electrodes, Holm p = 0.0365).",
       citations: ["koelstra2012deap", "sorodoc2026fourtier"],
       conceptId: "causal-filters",
       codeRef: "manuscript/main.tex (abstract), results/phase2c/phase2c_macros.tex"
@@ -37,7 +37,7 @@ window.PAPER_DATA = {
       badge: "Current manuscript · §1",
       lines: "main.tex §1",
       title: "§1 Positioning: evaluation inflates scores, preprocessing can remove information",
-      paperQuote: "Removal is not automatically a failure: baseline normalization is meant to discard between-subject offsets and slow drift.",
+      paperQuote: "Removal is not automatically a failure: baseline normalization is meant to discard between-participant offsets and slow drift.",
       plainEnglish: [
         "1. Our earlier IEEE 2026 Four-Tier paper (cited as our own work) showed that leaky evaluation inflates DEAP accuracy. This paper looks at the opposite side: preprocessing that removes information.",
         "2. Several targets are measured at once so we can tell nuisance information (identity, drift) apart from target information (ratings).",
@@ -69,11 +69,11 @@ window.PAPER_DATA = {
       id: "sec-v2-methods",
       badge: "Current manuscript · §3",
       lines: "main.tex §3.1–§3.5",
-      title: "§3 Variants V00–V08, four targets, analytic model, ladder statistics",
+      title: "§3 Nine preprocessing variants, four targets, analytic model, ladder statistics",
       paperQuote: "Refitting matters here: without any signal, Ridge predicts roughly the training-fold mean, which is anti-correlated with the held-out values, so the expected correlation is negative rather than zero",
       plainEnglish: [
-        "1. Variants change three knobs: EEG baseline (2 s, 3 s mean, none), clamping (baseline ±5σ, none, running MAD over 30 s), EEG window (2 s or 4 s). V00 reproduces the Phase 1 features byte-for-byte.",
-        "2. The primary contrast V00 vs. V01 uses all 32 participants; the exploratory variants use 24 participants, and 8 (seed 2027) are kept for one confirmation run.",
+        "1. Variants change three knobs: EEG baseline (2 s, 3 s mean, none), clamping (±5 SD of the fixation, none, running MAD over 30 s), EEG window (2 s or 4 s). The original pipeline reproduces the Phase 1 features byte-for-byte.",
+        "2. The primary contrast, original vs. minimal pipeline, uses all 32 participants; the exploratory variants use 24 participants, and 8 (seed 2027) are kept for one confirmation run.",
         "3. Analytic model: f = s + e, baseline b = ρs + u. Subtracting b adds baseline noise u and removes the part ρs of the signal that persists into the fixation.",
         "4. Planted signals: synthetic 8–12 Hz activity injected into AF3 with known ρ, to see whether the method recovers a signal that is known to be there.",
         "5. Is a score better than chance? Shuffle the ratings, train the whole model again, and repeat 1,000 times. This shows what a model without any signal scores. For ratings that is about r = −0.19, not 0: if a high-rated trial is held out, the average of the remaining trials drops a little, so the guess moves the wrong way."
@@ -88,12 +88,12 @@ window.PAPER_DATA = {
       badge: "Current manuscript · §4.1",
       lines: "main.tex §4.1, Fig. 1–2",
       title: "§4.1 RQ1: what each variant keeps",
-      paperQuote: "these differences show that V00 works as intended on nuisance variance, not that it hides target information",
+      paperQuote: "these differences show that the original pipeline works as intended on nuisance variance, not that it hides target information",
       plainEnglish: [
-        "1. Person identity: balanced accuracy 0.995–0.999 under V01 vs. 0.552–0.723 under V00. Trial position: Spearman 0.533–0.701 vs. 0.084–0.129.",
-        "2. Ratings (T-SAM): V01 improves RMSE over the subject mean by 0.0079–0.0208; V00 makes it worse (−0.0144 to −0.0030). V00 correlations are negative (−0.065 to −0.097) but still above the refitted null (mean about −0.19, p = 0.001). So V00 keeps less rating information than V01, not none. An earlier draft said none; a review found that its chance level was wrong (deviation D5).",
+        "1. Person identity: balanced accuracy 0.995–0.999 with the minimal vs. 0.552–0.723 with the original pipeline. Trial position: Spearman 0.533–0.701 vs. 0.084–0.129.",
+        "2. Ratings: the minimal pipeline improves RMSE over the participant mean by 0.0079–0.0208; the original one makes it worse (−0.0144 to −0.0030). Its correlations are negative (−0.065 to −0.097) but still above the refitted null (mean about −0.19, p = 0.001). So the original pipeline keeps less rating information than the minimal one, not none. An earlier draft said none; a review found that its chance level was wrong (deviation D5).",
         "3. Video identity stays near chance (0.029–0.034, chance 0.025).",
-        "4. Clipping: V00 clips 57.43% of GSR and 25.97% of BVP samples; a running-MAD guard (V05) clips 1.86% and 1.09%."
+        "4. Clipping: fixation-SD clamping clips 57.43% of GSR and 25.97% of BVP samples; running-MAD clamping clips 1.86% and 1.09%."
       ],
       reviewerWhy: "Gains on identity and drift are expected when baseline subtraction is removed; the paper does not count them as recovered emotion information.",
       citations: ["koelstra2012deap"],
@@ -105,11 +105,11 @@ window.PAPER_DATA = {
       badge: "Current manuscript · §4.2",
       lines: "main.tex §4.2, Fig. 3",
       title: "§4.2 RQ2: analytic prediction and planted signals",
-      paperQuote: "P4 does not: at ρ = 1 the subtracted variants still recover r = 0.111–0.166, where the additive model predicts zero, consistent with the non-linear injection.",
+      paperQuote: "The fourth does not: at ρ = 1 the variants with subtraction still recover r = 0.111–0.166, where the additive model predicts zero, consistent with the non-linear injection.",
       plainEnglish: [
         "1. Noise alone (σu² = 0.2817, σe² = 0.0900) predicts AF3 r falling from 0.202 to 0.101; the observed value is 0.036, so the measured noise does not explain the whole drop.",
         "2. Planted signals: without subtraction recovery is 0.988 for every ρ; with 2 s subtraction it falls from 0.928 (ρ = 0) to 0.710 (ρ = 0.5) and 0.126 (ρ = 1).",
-        "3. Three ordinal predictions of the model hold (P1–P3); the prediction of zero recovery at ρ = 1 (P4) fails. This check is post hoc (deviation D2)."
+        "3. Three ordinal predictions of the model hold; the fourth, zero recovery at ρ = 1, fails. This check is post hoc (deviation D2)."
       ],
       reviewerWhy: "Planted signals with known truth test the method directly; reporting the failed P4 prediction keeps the mechanism claim honest.",
       citations: [],
@@ -119,14 +119,14 @@ window.PAPER_DATA = {
     {
       id: "sec-v2-rq3",
       badge: "Current manuscript · §4.3",
-      lines: "main.tex §4.3, Table 2, Fig. 4",
+      lines: "main.tex §4.3, Table 3, Fig. 4",
       title: "§4.3 RQ3: the pre-registered contrast was not confirmed",
       paperQuote: "The primary contrast specified in advance was not confirmed.",
       plainEnglish: [
-        "1. V01 vs. V00 (Ridge): not significant on any montage after Holm (p = 0.1119, 0.0625, 0.2618). The estimates all favour V01, and an effect of that size would often be missed with 32 people, so this is 'not shown', not 'no effect'.",
-        "2. V01 Ridge vs. subject mean: significant only on full_32 (HL = −0.0197, Holm p = 0.0365); not on wearable_6 or wearable_4.",
+        "1. Minimal vs. original pipeline (Ridge): not significant on any montage after Holm (p = 0.1119, 0.0625, 0.2618). The estimates all favour the minimal pipeline, and an effect of that size would often be missed with 32 people, so this is 'not shown', not 'no effect'.",
+        "2. Ridge on the minimal pipeline vs. the participant mean: significant only with 32 electrodes (HL = −0.0197, Holm p = 0.0365); not with 6 or 4.",
         "3. Under chronological holdout (Protocol A) 0 of 6 tests are significant.",
-        "4. Confirmation on 8 held-out subjects: the best exploratory variant V07 differs from V01 by −0.0015 to +0.0006, and every CI includes 0. The Kalman observer (rung 4) never beats pooled shrinkage (rung 3)."
+        "4. Confirmation on 8 held-out subjects: the best exploratory variant (minimal, 4 s window) differs from the minimal pipeline by −0.0015 to +0.0006, and every CI includes 0. The Kalman observer never beats pooled Ridge."
       ],
       reviewerWhy: "Table 2 shows the Protocol A Holm p next to each primary test, so a reader sees at once that the only significant gain does not survive chronological holdout.",
       citations: ["wilcoxon1945individual", "aickin1996adjusting"],
@@ -163,7 +163,7 @@ window.PAPER_DATA = {
       badge: "Current manuscript · §4.4 control",
       lines: "main.tex §3.6 and §4.4 (post hoc)",
       title: "The post hoc controls: the wrong baseline, or a random one, works about as well",
-      paperQuote: "an offset shared by all segments of a trial is therefore enough to produce most or all of the gain under B0; the baseline need not belong to the trial",
+      paperQuote: "an offset shared by all segments of a trial is therefore enough to produce most or all of the gain under segment-level folds; the baseline need not belong to the trial",
       plainEnglish: [
         "1. Idea: if subtraction helps because it corrects a trial with its own resting level, then using the resting level of a different trial should not help.",
         "2. Result: with segment-level folds the wrong baseline gives 0.858, against 0.848 with the right one and 0.659 with none (valence, logistic regression).",
@@ -185,7 +185,7 @@ window.PAPER_DATA = {
       paperQuote: "The audit does not show that removing baseline subtraction and clamping recovers usable valence or arousal information.",
       plainEnglish: [
         "1. Supported: fixation-based clamping is a poor default for drifting GSR; 2 s baseline subtraction removes a known EEG–valence association; persistence of the state into the fixation makes subtraction remove signal.",
-        "2. Not supported: that V01 gives a usable emotion estimate. Under random CV, slow drift can help interpolation; under chronological holdout the gain disappears.",
+        "2. Not supported: that the minimal pipeline gives a usable emotion estimate. Under random CV, slow drift can help interpolation; under chronological holdout the gain disappears.",
         "3. Limitations: one dataset, one rating per trial, σu² is a lower bound, the planted check is ordinal and post hoc, and Fig. 1 uses the 24 exploration subjects."
       ],
       reviewerWhy: "Separating supported from unsupported claims is what a BSPC reviewer looks for after a null primary result.",
@@ -693,7 +693,7 @@ window.PAPER_DATA = {
     {
       q: "RQ1. 'Your initial pipeline gives negative correlations with the ratings. Does it contain no emotion information?'",
       shortHook: "Chance is not zero here: the refitted null sits near r = −0.19",
-      answer: "No. In cross-validation on 40 trials, a model without signal predicts roughly the mean of the training trials, and that mean moves away from the held-out ratings. Refitting the pipeline on 1,000 shuffled rating orders gives a null mean of about −0.19. V00 scores −0.065 to −0.097, above that null on all three montages (p = 0.001). V01 scores 0.085 to 0.174. So V00 keeps less rating information than V01, not none. A first version used fixed predictions with a null around zero and reached the wrong conclusion; the deviation log records the correction.",
+      answer: "No. In cross-validation on 40 trials, a model without signal predicts roughly the mean of the training trials, and that mean moves away from the held-out ratings. Refitting the pipeline on 1,000 shuffled rating orders gives a null mean of about −0.19. The original pipeline scores −0.065 to −0.097, above that null on all three montages (p = 0.001). The minimal pipeline scores 0.085 to 0.174. So the original pipeline keeps less rating information than the minimal one, not none. A first version used fixed predictions with a null around zero and reached the wrong conclusion; the deviation log records the correction.",
       evidence: "main.tex §3.3, §4.1; results/phase2c/audit/refit_null.json; docs/PHASE_2C_DEVIATIONS.md (D5)"
     },
     {
@@ -1149,7 +1149,7 @@ window.PAPER_DATA = {
       sampleSize: "DEAP, 32 subjects",
       proved: "The mean DE feature of three 1 s baseline segments is subtracted from each experimental segment (p. 4, Eq. 4). Case 1 (baseline discarded) is compared with Case 2 (baseline used) (p. 8). 10-fold cross-validation (p. 7).",
       limitation: "To be completed after a full read.",
-      howWeUseIt: "Cited in §2, §3.6 and §5.3: the feature-level baseline subtraction (arm A1), the feature definition and the CCNN we re-implement. The paper does not state the fold unit."
+      howWeUseIt: "Cited in §2, §3.6 and §5.3: the feature-level baseline subtraction, the feature definition and the CCNN we re-implement. The paper does not state the fold unit."
     },
     {
       key: "wu2023affective",

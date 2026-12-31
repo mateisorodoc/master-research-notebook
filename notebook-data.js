@@ -9,11 +9,11 @@ window.NOTEBOOK_DATA = {
   meta: {
     title: "2D Affective Control — Zero-to-Hero Learning Platform",
     lastUpdated: "2026-12-31",
-    currentPhase: "Manuscript v4 (2026-12-31): RQ1–RQ4 complete and revised after a second review, plus post hoc controls. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, supervisor review, repository DOI. Closed-loop control is a separate paper.",
-    testsPassed: "283 / 283 passed (full suite, 41 files, 2026-12-31)",
+    currentPhase: "Manuscript v5 (2026-12-31): RQ1–RQ4 complete and revised after a second review, plus post hoc controls; v5 replaces all codes (V00, A1, T-SAM …) by plain names and redraws Figs. 1–4, with no result changed. Baseline subtraction lifts valence balanced accuracy from 0.659 to 0.848 with segment-level folds but not with trial-grouped folds (0.572 to 0.536); a different trial's baseline gives the full gain (0.858) and a random vector most of it (0.823). Remaining: author declarations, supervisor review, repository DOI. Closed-loop control is a separate paper.",
+    testsPassed: "293 / 293 passed (full suite, 42 files, 2026-12-31)",
     totalWindows: "153,600 valid control steps (1,280 trials × 120 steps @ Δt = 0.5 s)",
     causalityLeak: "0.0 (causal SOS) vs. 27.595335 log-power units (acausal filtfilt)",
-    phase2cHighlight: "AF3 alpha-valence r=0.202 (p=1.19e-6) under V01 vs r=0.036 (p=0.186) under V00; V00 clips 57.43% of GSR. The pre-registered V01-vs-V00 rating contrast is NOT significant on any montage (Holm p 0.0625-0.2618). V01 Ridge beats the subject mean only on full_32 under Protocol B (HL=-0.0197, Holm p=0.0365) and in 0/6 tests under chronological Protocol A. Most of what V00 removes is participant identity and slow drift."
+    phase2cHighlight: "AF3 alpha-valence r=0.202 (p=1.19e-6) with the minimal pipeline vs r=0.036 (p=0.186) with the original pipeline, which clips 57.43% of GSR. The pre-registered rating contrast between the two pipelines is NOT significant on any montage (Holm p 0.0625-0.2618). Ridge on the minimal pipeline beats the participant mean only with 32 electrodes under random 5-fold CV (HL=-0.0197, Holm p=0.0365) and in 0/6 tests under chronological holdout. Most of what the original pipeline removes is participant identity and slow drift."
   },
 
   concepts: [
@@ -952,9 +952,9 @@ window.NOTEBOOK_DATA = {
       phase: "Phase 2c",
       title: "Restructure: Does Preprocessing Hide Information in the Signal?",
       status: "DONE (G0–G4; post-G4 audit 2026-12-03)",
-      summary: "Paper refocused on a signal-level question: what causal preprocessing removes. Nine locked variants scored on four DEAP targets (identity, video, ratings, trial position). Findings: V00 (2 s pre-trial log-subtraction + baseline ±5σ clamping) clips 57.43% of GSR / 25.97% of BVP and lowers AF3 alpha–valence r from 0.202 to 0.036; most removed information is identity (0.995–0.999 vs 0.552–0.723) and drift (0.533–0.701 vs 0.084–0.129). Noise-only model predicts r = 0.101 (observed 0.036). Corrected 2026-12-29 (D5): with a refitted null, V00 still carries some rating information (p = 0.001), less than V01. Planted signals follow the model ordinally (P1–P3) but not at full persistence (P4 fails, post hoc check D2). Primary V01-vs-V00 contrast not confirmed (Holm p 0.0625–0.2618); Protocol A 0/6 significant; confirmation V07 vs V01 HL −0.0015 to +0.0006. Cited as complementary to the authors' Four-Tier paper; 0 overlapping 12-word runs.",
+      summary: "Paper refocused on a signal-level question: what causal preprocessing removes. Nine locked variants scored on four DEAP targets (identity, video, ratings, trial position). Findings: the original pipeline (code V00: 2 s pre-trial log-subtraction + clamping at ±5 fixation SD) clips 57.43% of GSR / 25.97% of BVP and lowers AF3 alpha–valence r from 0.202 to 0.036; most removed information is identity (0.995–0.999 vs 0.552–0.723) and drift (0.533–0.701 vs 0.084–0.129). Noise-only model predicts r = 0.101 (observed 0.036). Corrected 2026-12-29 (D5): with a refitted null, the original pipeline still carries some rating information (p = 0.001), less than the minimal pipeline (code V01: neither step). Planted signals follow three ordinal predictions of the model but not the fourth, zero recovery at full persistence (post hoc check D2). Primary contrast minimal vs original not confirmed (Holm p 0.0625–0.2618); chronological holdout 0/6 significant; confirmation run of the minimal variant with a 4 s window vs the minimal pipeline: HL −0.0015 to +0.0006. Cited as complementary to the authors' Four-Tier paper; 0 overlapping 12-word runs.",
       deliverables: [
-        "docs/PHASE_2C_RESTRUCTURE_PLAN.md + docs/PHASE_2C_LOCK.md (locked G0), docs/PHASE_2C_DEVIATIONS.md (D1–D6).",
+        "docs/PHASE_2C_RESTRUCTURE_PLAN.md + docs/PHASE_2C_LOCK.md (locked G0), docs/PHASE_2C_DEVIATIONS.md (D1–D7), docs/PAPER_NAMES.md (names in the paper ↔ codes in the files).",
         "src/features/variants.py, robust_clamp.py; src/analysis/ (targets, info_audit, planted); scripts/run_phase2c_*.py, compute_phase2c_stats.py, compute_phase2c_prediction_check.py, export_phase2c_macros.py.",
         "results/phase2c/ (audit, planted, prediction_check, ladder, stats, figures A–D, macros, tables).",
         "manuscript/main.tex rewritten (old version archived in archive/main_v1_closed_loop_2026-12-03.tex), cover_letter.tex; docs/PHASE_2C_AUDIT_REPORT.md, PHASE_2C_G3_REVIEW.md, CLAIMS_EVIDENCE_MATRIX.md §13–13a."
@@ -970,7 +970,7 @@ window.NOTEBOOK_DATA = {
         "scripts/run_phase2d_interaction.py, run_phase2d_control.py, compute_phase2d_stats.py; src/analysis/interaction.py.",
         "results/phase2d/, results/phase2d_control/, results/phase2d_random_offset/ and results/phase2d_ccnn_checks/ (cells, statistics, figures, tables, macros).",
         "Survey of DEAP baseline-subtraction papers: docs/PHASE_2D_SURVEY.md, results/phase2d/survey.csv.",
-        "manuscript/main.tex and manuscript/ResearchDraft_v4.pdf; scripts/build_submission.py and scripts/build_release.py."
+        "manuscript/main.tex and manuscript/ResearchDraft_v5.pdf; scripts/build_submission.py and scripts/build_release.py."
       ]
     },
     {
